@@ -1,1 +1,40 @@
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" xml:space="preserve" viewBox="66.993 897.484 26 26"><linearGradient id="a" x1=".148" x2=".845" y1=".851" y2=".154" gradientTransform="matrix(26.301 0 0 26.331 90.674 911.757)" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#0071ff"/><stop offset="1" stop-color="#00bfe1"/></linearGradient><defs><linearGradient xlink:href="#a" id="b" x1=".148" x2=".845" y1=".851" y2=".154" gradientTransform="matrix(26.00048 0 0 25.99935 66.993 897.485)" gradientUnits="userSpaceOnUse"/></defs><path fill="url(#b)" d="m89.318 903.552-2.135 2.122c-.376.337-.558.879-.347 1.337 1.422 2.976.882 6.524-1.452 8.856-2.335 2.331-5.887 2.87-8.866 1.449-.439-.197-.954-.03-1.292.312l-2.17 2.167a1.154 1.154 0 0 0 .208 1.81 13.005 13.005 0 0 0 15.91-1.912 12.97 12.97 0 0 0 1.956-15.887 1.154 1.154 0 0 0-1.812-.254zm-18.467-2.305a12.969 12.969 0 0 0-2.02 15.885 1.154 1.154 0 0 0 1.812.254l2.124-2.11c.385-.336.572-.884.359-1.348-1.423-2.976-.884-6.524 1.451-8.856 2.334-2.332 5.887-2.871 8.866-1.45.434.194.942.033 1.281-.3l2.182-2.18a1.152 1.152 0 0 0-.208-1.81 13.009 13.009 0 0 0-15.893 1.973z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#051238"/>
+      <stop offset="0.36" stop-color="#0D349C"/>
+      <stop offset="0.72" stop-color="#1163F0"/>
+      <stop offset="1" stop-color="#00A0FF"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="819" cy="164" r="594">
+      <stop offset="0" stop-color="#48CAFF" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#48CAFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#D8EEFF"/>
+    </linearGradient>
+    <linearGradient id="pg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#B0F2FF"/>
+    </linearGradient>
+    <filter id="cshadow" x="-30%" y="-30%" width="160%" height="160%">
+      <feDropShadow dx="0" dy="16" stdDeviation="15" flood-color="#020A28" flood-opacity="0.34"/>
+    </filter>
+    <filter id="pshadow" x="-40%" y="-40%" width="180%" height="180%">
+      <feDropShadow dx="0" dy="10" stdDeviation="8" flood-color="#020A28" flood-opacity="0.38"/>
+    </filter>
+    <clipPath id="tile"><rect x="38" y="38" width="948" height="948" rx="236"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <rect x="38" y="38" width="948" height="948" fill="url(#bg)"/>
+    <circle cx="819" cy="164" r="594" fill="url(#glow)"/>
+  </g>
+  <rect x="38" y="38" width="948" height="948" rx="236" fill="none" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="4"/>
+  <g filter="url(#cshadow)">
+    <path d="M604.7 675.4 A202 202 0 1 1 604.7 348.6" fill="none" stroke="url(#cg)" stroke-width="136" stroke-linecap="round"/>
+  </g>
+  <g filter="url(#pshadow)">
+    <polygon points="582.0,392.0 604.8,554.5 641.6,511.9 689.3,585.3 723.4,561.8 676.1,491.0 733.7,482.9" fill="url(#pg)"/>
+  </g>
+</svg>

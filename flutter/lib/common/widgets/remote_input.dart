@@ -102,6 +102,10 @@ class _RawTouchGestureDetectorRegionState
   // `onDoubleTap()` does not provide the position of the tap event.
   Offset _lastPosOfDoubleTapDown = Offset.zero;
   bool _touchModePanStarted = false;
+  // Mobile touch mode: one-finger drag pans the canvas (like UU Remote).
+  bool _touchModeCanvasPanStarted = false;
+  // Mobile touch mode: long press holds the left mouse button for drag/select.
+  bool _touchLongPressActive = false;
   bool _holdDragPressed = false;
   Offset _doubleFinerTapPosition = Offset.zero;
 
@@ -115,8 +119,15 @@ class _RawTouchGestureDetectorRegionState
   FfiModel get ffiModel => widget.ffiModel;
   InputModel get inputModel => widget.inputModel;
   bool get handleTouch => (isDesktop || isWebDesktop) || ffiModel.touchMode;
+  bool get _mobileTouchMode => isMobile && ffiModel.touchMode;
   SessionID get sessionId => ffi.sessionId;
   bool get canvasLocked => isMobile && ffi.canvasModel.locked;
+
+  Future<void> _endTouchLongPress() async {
+    if (!_touchLongPressActive) return;
+    _touchLongPressActive = false;
+    await inputModel.tapUp(MouseButtons.left);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -242,7 +253,7 @@ class _RawTouchGestureDetectorRegionState
         return;
       }
       _cacheLongPressPositionTs = DateTime.now().millisecondsSinceEpoch;
-      if (ffiModel.isPeerMobile) {
+      if (ffiModel.isPeerMobile && !_mobileTouchMode) {
         await ffi.cursorModel
             .move(_cacheLongPressPosition.dx, _cacheLongPressPosition.dy);
         await inputModel.tapDown(MouseButtons.left);
@@ -256,14 +267,42 @@ class _RawTouchGestureDetectorRegionState
     if (isNotTouchBasedDevice()) {
       return;
     }
+    if (_mobileTouchMode) {
+      await _endTouchLongPress();
+      return;
+    }
     if (handleTouch) {
       await inputModel.tapUp(MouseButtons.left);
+    }
+  }
+
+  onLongPressEnd(LongPressEndDetails d) async {
+    if (isNotTouchBasedDevice()) {
+      return;
+    }
+    if (_mobileTouchMode) {
+      await _endTouchLongPress();
     }
   }
 
   // for mobiles
   onLongPress() async {
     if (isNotTouchBasedDevice()) {
+      return;
+    }
+    if (_mobileTouchMode) {
+      // UU Remote style touch mode: long press holds the left mouse button,
+      // then moving the finger drags/selects text. Right click is two-finger tap.
+      if (!ffi.cursorModel.isInRemoteRect(_cacheLongPressPosition)) {
+        return;
+      }
+      final isMoved = await ffi.cursorModel
+          .move(_cacheLongPressPosition.dx, _cacheLongPressPosition.dy);
+      if (!isMoved) {
+        return;
+      }
+      _touchLongPressActive = true;
+      await inputModel.tapDown(MouseButtons.left);
       return;
     }
     if (!ffi.ffiModel.isPeerMobile) {
@@ -287,7 +326,18 @@ class _RawTouchGestureDetectorRegionState
   }
 
   onLongPressMoveUpdate(LongPressMoveUpdateDetails d) async {
-    if (!ffiModel.isPeerMobile || isNotTouchBasedDevice()) {
+    if (isNotTouchBasedDevice()) {
+      return;
+    }
+    if (_mobileTouchMode) {
+      if (!_touchLongPressActive) return;
+      if (!ffi.cursorModel.isInRemoteRect(d.localPosition)) {
+        return;
+      }
+      await ffi.cursorModel.move(d.localPosition.dx, d.localPosition.dy);
+      return;
+    }
+    if (!ffiModel.isPeerMobile) {
       return;
     }
     if (handleTouch) {
@@ -320,6 +370,13 @@ class _RawTouchGestureDetectorRegionState
         ffi.cursorModel.isInRemoteRect(_doubleFinerTapPosition);
     if (isMobileMouseMode || isDesktopInRemoteRect) {
       await inputModel.tap(MouseButtons.right);
+    } else if (_mobileTouchMode) {
+      // Two-finger tap is right click in mobile touch mode.
+      final isMoved = await ffi.cursorModel
+          .move(_doubleFinerTapPosition.dx, _doubleFinerTapPosition.dy);
+      if (isMoved) {
+        await inputModel.tap(MouseButtons.right);
+      }
     }
   }
 
@@ -362,6 +419,16 @@ class _RawTouchGestureDetectorRegionState
       return;
     }
     if (handleTouch) {
+      if (isMobile) {
+        // Mobile touch mode: one-finger drag moves the remote screen view,
+        // matching UU Remote's touch-mode behavior.
+        if (canvasLocked) {
+          return;
+        }
+        _touchModeCanvasPanStarted = true;
+        _touchModePanStarted = false;
+        return;
+      }
       if (lastTapDownDetails != null) {
         await ffi.cursorModel.move(lastTapDownDetails.localPosition.dx,
             lastTapDownDetails.localPosition.dy);
@@ -410,6 +477,11 @@ class _RawTouchGestureDetectorRegionState
     if (isNotTouchBasedDevice()) {
       return;
     }
+    if (_touchModeCanvasPanStarted) {
+      ffi.canvasModel.panX(d.delta.dx);
+      ffi.canvasModel.panY(d.delta.dy);
+      return;
+    }
     if (ffi.cursorModel.shouldBlock(d.localPosition.dx, d.localPosition.dy)) {
       return;
     }
@@ -425,14 +497,16 @@ class _RawTouchGestureDetectorRegionState
   }
 
   onOneFingerPanEnd(DragEndDetails d) async {
+    final wasCanvasPan = _touchModeCanvasPanStarted;
     _touchModePanStarted = false;
+    _touchModeCanvasPanStarted = false;
     if (isNotTouchBasedDevice()) {
       return;
     }
     if (isDesktop || isWebDesktop) {
       ffi.cursorModel.clearRemoteWindowCoords();
     }
-    if (handleTouch) {
+    if (handleTouch && !wasCanvasPan) {
       // In relative mouse mode, skip mouse up - matches the skipped mouse down in onOneFingerPanStart
       if (!inputModel.relativeMouseMode.value) {
         await inputModel.sendMouse('up', MouseButtons.left);
@@ -446,11 +520,16 @@ class _RawTouchGestureDetectorRegionState
   // double-click problem on iPad with magic mouse.
   onOneFingerPanCancel() {
     _touchModePanStarted = false;
+    _touchModeCanvasPanStarted = false;
   }
 
   // scale + pan event
   onTwoFingerScaleStart(ScaleStartDetails d) {
     _lastTapDownDetails = null;
+    _touchModeCanvasPanStarted = false;
+    if (_touchLongPressActive) {
+      _endTouchLongPress();
+    }
     if (isNotTouchBasedDevice()) {
       return;
     }
@@ -555,6 +634,7 @@ class _RawTouchGestureDetectorRegionState
         instance
           ..onLongPressDown = onLongPressDown
           ..onLongPressUp = onLongPressUp
+          ..onLongPressEnd = onLongPressEnd
           ..onLongPress = onLongPress
           ..onLongPressMoveUpdate = onLongPressMoveUpdate;
       }),

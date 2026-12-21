@@ -288,19 +288,19 @@ class _GestureHelpState extends State<GestureHelp> {
                               translate("Left Mouse")),
                           GestureInfo(
                               width,
-                              GestureIcons.iconGesturePressHold,
-                              translate("One-Long Tap"),
-                              translate("Right Mouse")),
-                          GestureInfo(
-                              width,
                               GestureIcons.iconGestureFSwipeRight,
                               translate("One-Finger Move"),
+                              translate("Canvas Move")),
+                          GestureInfo(
+                              width,
+                              GestureIcons.iconGesturePressHold,
+                              translate("One-Long Tap"),
                               translate("Mouse Drag")),
                           GestureInfo(
                               width,
-                              GestureIcons.iconGestureFThreeFingers,
-                              translate("Three-Finger vertically"),
-                              translate("Mouse Wheel")),
+                              GestureIcons.iconMobileTouch,
+                              translate("Two-Finger Tap"),
+                              translate("Right Mouse")),
                           GestureInfo(
                               width,
                               GestureIcons.iconGestureFDrag,
@@ -311,6 +311,11 @@ class _GestureHelpState extends State<GestureHelp> {
                               GestureIcons.iconGesturePinch,
                               translate("Pinch to Zoom"),
                               translate("Canvas Zoom")),
+                          GestureInfo(
+                              width,
+                              GestureIcons.iconGestureFThreeFingers,
+                              translate("Three-Finger vertically"),
+                              translate("Mouse Wheel")),
                         ]
                       : [
                           GestureInfo(

@@ -1409,7 +1409,13 @@ class FfiModel with ChangeNotifier {
       } else {
         final optSession = await bind.sessionGetOption(
             sessionId: sessionId, arg: kOptionTouchMode);
-        _touchMode = optSession != '';
+        if (isMobile) {
+          // Default phones/tablets to touch mode (tap where you touch, like UU远程).
+          // The toolbar gesture panel still lets the user switch to mouse mode.
+          _touchMode = optSession != 'N';
+        } else {
+          _touchMode = optSession != '';
+        }
       }
     }
     if (isMobile) {

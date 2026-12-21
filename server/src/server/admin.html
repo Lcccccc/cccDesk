@@ -1,0 +1,438 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ccc Desk 用户管理</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: "Microsoft YaHei UI", "Segoe UI", "Microsoft YaHei", sans-serif;
+      --bg: #eef3f9; --panel: #fff; --line: #e3eaf4; --text: #1c2434; --muted: #6b7a92;
+      --blue: #2f6bff; --green: #22c55e; --red: #e5484d; --soft: #f5f8fd;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font-size: 14px; }
+    button { font: inherit; cursor: pointer; border: 0; }
+    input { font: inherit; }
+    .hidden { display: none !important; }
+    .topbar { height: 54px; background: #fff; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; padding: 0 26px; position: sticky; top: 0; z-index: 10; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 16px; }
+    .logo { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #4d8dff, #1c4fe0); display: flex; align-items: center; justify-content: center; color: #fff; }
+    .brand small { font-weight: 400; font-size: 12px; color: var(--muted); margin-left: 4px; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .btn { padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; background: #f1f5fb; color: var(--text); border: 1px solid #e0e8f4; }
+    .btn:hover { background: #e8eef8; }
+    .btn.primary { background: var(--blue); color: #fff; border-color: transparent; }
+    .btn.primary:hover { background: #245beb; }
+    .btn.danger { background: #fdecec; color: #c93a3f; border-color: #f8d4d5; }
+    .btn.small { padding: 5px 9px; font-size: 12px; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 26px 22px 50px; }
+    .login-wrap { min-height: calc(100vh - 54px); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .login-card { width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 28px; box-shadow: 0 18px 50px rgba(30, 55, 100, .1); }
+    .login-card h1 { margin: 0 0 6px; font-size: 20px; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 12.5px; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 6px; }
+    .field input { width: 100%; height: 42px; border: 1px solid #d6dfee; border-radius: 9px; padding: 0 12px; outline: none; background: #fbfcff; }
+    .field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(47, 107, 255, .12); background: #fff; }
+    .login-card .btn { width: 100%; height: 42px; }
+    .error { color: #c93a3f; font-size: 12.5px; margin-top: 10px; min-height: 18px; }
+    .summary { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 13px; padding: 16px 18px; }
+    .stat .label { font-size: 12px; color: var(--muted); }
+    .stat .value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -.02em; }
+    .stat .value.blue { color: var(--blue); }
+    .stat .value.green { color: #15803d; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(30, 55, 100, .04); }
+    .card-head { padding: 16px 18px; border-bottom: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; }
+    .card-head h2 { margin: 0; font-size: 15px; }
+    .card-head span { font-size: 12px; color: var(--muted); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid #eef2f8; vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 500; background: #fbfcfe; white-space: nowrap; }
+    tr:last-child td { border-bottom: 0; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; font-size: 11.5px; background: #eef2f8; color: #64748b; }
+    .pill.on { background: #e8f8ee; color: #15803d; }
+    .pill.off { background: #f1f4f9; color: #7c8aa0; }
+    .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .devices { display: flex; flex-direction: column; gap: 6px; }
+    .device-line { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .device-name { font-weight: 600; }
+    .empty { padding: 26px; text-align: center; color: var(--muted); font-size: 13px; }
+    @media (max-width: 800px) { .summary { grid-template-columns: repeat(2, 1fr); } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3.2 11.1 20.4 4.2c.9-.4 1.8.5 1.4 1.4l-6.9 18.2c-.4.9-1.7.9-2.1 0l-2.9-6.7-6.7-2.9c-.9-.4-.9-1.7 0-2.1Z"/></svg>
+      </span>
+      Ccc Desk <small>用户管理后台</small>
+    </div>
+    <div class="top-actions hidden" id="topActions">
+      <button class="btn" id="refreshBtn">刷新数据</button>
+      <button class="btn" id="logoutBtn">退出管理</button>
+    </div>
+  </header>
+
+  <div class="login-wrap" id="loginView">
+    <div class="login-card">
+      <h1>管理员登录</h1>
+      <p>查看 Ccc Desk 注册用户、绑定设备和在线状态。</p>
+      <div class="field">
+        <label for="adminPassword">管理员密码</label>
+        <input id="adminPassword" type="password" placeholder="请输入管理员密码" autocomplete="current-password" />
+      </div>
+      <button class="btn primary" id="loginBtn">登录</button>
+      <div class="error" id="loginError"></div>
+    </div>
+  </div>
+
+  <div class="wrap hidden" id="dashView">
+    <div class="summary">
+      <div class="stat"><div class="label">注册用户</div><div class="value blue" id="statUsers">0</div></div>
+      <div class="stat"><div class="label">绑定设备</div><div class="value" id="statDevices">0</div></div>
+      <div class="stat"><div class="label">在线设备</div><div class="value green" id="statOnline">0</div></div>
+      <div class="stat"><div class="label">活跃会话</div><div class="value" id="statSessions">0</div></div>
+    </div>
+
+
+    <div class="card" id="rdCard">
+      <div class="card-head">
+        <h2>Ccc Desk 远程服务（hbbs / hbbr）</h2>
+        <span id="rdStatus">—</span>
+      </div>
+      <div style="padding:16px 18px;">
+        <div class="summary" style="margin-bottom:14px;">
+          <div class="stat"><div class="label">在线设备（hbbs）</div><div class="value green" id="rdOnline">0</div></div>
+          <div class="stat"><div class="label">已注册 ID</div><div class="value" id="rdRegistered">0</div></div>
+          <div class="stat"><div class="label">中继会话</div><div class="value" id="rdRelaySessions">0</div></div>
+          <div class="stat"><div class="label">等待配对</div><div class="value" id="rdWaiting">0</div></div>
+        </div>
+        <div class="error" id="rdErrors"></div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:14px;">
+          <div class="field" style="margin:0;"><label>单连接带宽 Mb/s</label><input id="rdSingle" type="number" step="1" style="width:110px;height:34px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" /></div>
+          <div class="field" style="margin:0;"><label>总带宽 Mb/s</label><input id="rdTotal" type="number" step="1" style="width:110px;height:34px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" /></div>
+          <div class="field" style="margin:0;"><label>降速上限 Mb/s</label><input id="rdLimit" type="number" step="1" style="width:110px;height:34px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" /></div>
+          <div class="field" style="margin:0;"><label>降速阈值（0-1）</label><input id="rdThreshold" type="number" step="0.05" style="width:110px;height:34px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" /></div>
+          <div class="field" style="margin:0;"><label>检查延迟（秒）</label><input id="rdStartCheck" type="number" step="60" style="width:110px;height:34px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" /></div>
+          <button class="btn primary small" id="rdSaveConfig">保存带宽设置</button>
+          <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);"><input type="checkbox" id="rdAlwaysRelay" /> 强制所有会话走中继</label>
+          <button class="btn small" id="rdSaveRelay">保存中继策略</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>设备 ID</th>
+              <th>设备名称</th>
+              <th>所属用户</th>
+              <th>状态</th>
+              <th>IP</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="rdDevicesBody"></tbody>
+        </table>
+      </div>
+      <div class="empty hidden" id="rdDevicesEmpty">暂无 RustDesk 设备</div>
+      <div style="padding:16px 18px;border-top:1px solid var(--line);">
+        <div class="card-head" style="padding:0 0 10px;border:0;"><h2 style="font-size:14px;">中继实时流量</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>客户端</th><th>持续</th><th>总流量</th><th>峰值</th><th>当前速度</th></tr></thead>
+            <tbody id="rdUsageBody"></tbody>
+          </table>
+        </div>
+        <div class="empty hidden" id="rdUsageEmpty">当前没有中继会话</div>
+        <div style="display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;">
+          <div>
+            <label style="font-size:12px;color:var(--muted);">拒绝 IP（blocklist）</label>
+            <div id="rdBlocklist" class="muted mono" style="margin:4px 0;min-height:18px;"></div>
+            <input id="rdBlockIp" placeholder="IP 地址" style="height:32px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" />
+            <button class="btn small" id="rdBlockAdd">加入</button>
+            <button class="btn small" id="rdBlockRemove">移除</button>
+          </div>
+          <div>
+            <label style="font-size:12px;color:var(--muted);">限速 IP（blacklist）</label>
+            <div id="rdBlacklist" class="muted mono" style="margin:4px 0;min-height:18px;"></div>
+            <input id="rdBlackIp" placeholder="IP 地址" style="height:32px;border:1px solid #d6dfee;border-radius:7px;padding:0 8px;" />
+            <button class="btn small" id="rdBlackAdd">加入</button>
+            <button class="btn small" id="rdBlackRemove">移除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>注册用户</h2>
+        <span id="updatedAt">—</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>手机号</th>
+              <th>昵称</th>
+              <th>绑定设备</th>
+              <th>注册时间</th>
+              <th>最近登录</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+      <div class="empty hidden" id="usersEmpty">还没有注册用户</div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>活跃会话</h2>
+        <span id="sessionsCount">0 个</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>被控设备</th>
+              <th>控制设备</th>
+              <th>模式</th>
+              <th>开始时间</th>
+            </tr>
+          </thead>
+          <tbody id="sessionsBody"></tbody>
+        </table>
+      </div>
+      <div class="empty hidden" id="sessionsEmpty">当前没有进行中的远程会话</div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const TOKEN_KEY = "cccDeskAdminToken";
+    let token = localStorage.getItem(TOKEN_KEY) || "";
+    let timer;
+
+    function fmt(ts) {
+      if (!ts) return "—";
+      const d = new Date(ts);
+      const p = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function esc(v) {
+      return String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    async function api(path, options = {}) {
+      const res = await fetch(path, {
+        ...options,
+        headers: { "content-type": "application/json", ...(token ? { authorization: `Bearer ${token}` } : {}), ...(options.headers || {}) }
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || `请求失败 (${res.status})`);
+      return data;
+    }
+    function showLogin() {
+      clearInterval(timer);
+      $("loginView").classList.remove("hidden");
+      $("dashView").classList.add("hidden");
+      $("topActions").classList.add("hidden");
+    }
+    function showDash() {
+      $("loginView").classList.add("hidden");
+      $("dashView").classList.remove("hidden");
+      $("topActions").classList.remove("hidden");
+    }
+    function renderDevices(devices) {
+      if (!devices || !devices.length) return `<span class="muted">未绑定设备</span>`;
+      return `<div class="devices">${devices.map((d) => `
+        <div class="device-line">
+          <span class="pill ${d.online ? "on" : "off"}"><span class="dot"></span>${d.online ? "在线" : "离线"}</span>
+          <span class="device-name">${esc(d.name)}</span>
+          <span class="muted mono">${esc(d.id)}</span>
+          <span class="muted">${esc(d.platform)}</span>
+          <span class="muted">最近在线 ${fmt(d.lastSeenAt)}</span>
+        </div>`).join("")}</div>`;
+    }
+    function render(data) {
+      $("statUsers").textContent = data.summary.totalUsers;
+      $("statDevices").textContent = data.summary.totalDevices;
+      $("statOnline").textContent = data.summary.onlineDevices;
+      $("statSessions").textContent = data.summary.activeSessions;
+      $("updatedAt").textContent = "更新于 " + fmt(Date.now());
+      const users = data.users || [];
+      $("usersBody").innerHTML = users.map((u) => `
+        <tr>
+          <td class="mono">${esc(u.phone)}</td>
+          <td>${esc(u.nickname)}</td>
+          <td>${renderDevices(u.devices)}</td>
+          <td class="muted">${fmt(u.createdAt)}</td>
+          <td class="muted">${fmt(u.lastLoginAt)}</td>
+          <td><button class="btn danger small" data-delete="${esc(u.id)}" data-phone="${esc(u.phone)}">删除</button></td>
+        </tr>`).join("");
+      $("usersEmpty").classList.toggle("hidden", users.length > 0);
+      const sessions = data.sessions || [];
+      $("sessionsCount").textContent = `${sessions.length} 个`;
+      $("sessionsBody").innerHTML = sessions.map((s) => `
+        <tr>
+          <td>${esc(s.hostDevice)}</td>
+          <td>${esc(s.viewerDevice)}</td>
+          <td>${s.viewOnly ? "仅观看" : s.controlAllowed ? "远程控制" : "观看"}</td>
+          <td class="muted">${fmt(s.createdAt)}</td>
+        </tr>`).join("");
+      $("sessionsEmpty").classList.toggle("hidden", sessions.length > 0);
+      $("usersBody").querySelectorAll("[data-delete]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm(`确定删除用户 ${btn.dataset.phone} 及其绑定设备吗？`)) return;
+          try {
+            await api(`/api/admin/users/${encodeURIComponent(btn.dataset.delete)}`, { method: "DELETE" });
+            await load();
+          } catch (error) { alert(error.message); }
+        });
+      });
+    }
+
+    function fmtBytes(bytes) {
+      const n = Number(bytes) || 0;
+      if (n < 1024) return `${n} B`;
+      const units = ["KB", "MB", "GB", "TB"];
+      let v = n / 1024, i = 0;
+      while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
+      return `${v.toFixed(v >= 100 ? 0 : v >= 10 ? 1 : 2)} ${units[i]}`;
+    }
+    function fmtDuration(ms) {
+      const sec = Math.floor((Number(ms) || 0) / 1000);
+      const m = Math.floor(sec / 60), s = sec % 60;
+      if (m >= 60) return `${Math.floor(m / 60)}h ${m % 60}m`;
+      return m > 0 ? `${m}m ${s}s` : `${s}s`;
+    }
+    let rdLatest = null;
+    function renderRustdesk(rd) {
+      rdLatest = rd;
+      $("rdStatus").textContent = rd.configured
+        ? ((rd.errors && rd.errors.length) ? "部分接口异常" : "运行中")
+        : "未配置管理接口";
+      $("rdErrors").textContent = (rd.errors || []).join("；");
+      const hbbs = rd.hbbs || {};
+      const hbbr = rd.hbbr || {};
+      const stats = hbbs.stats || {};
+      const cfg = hbbr.config || {};
+      const devices = rd.devices || [];
+      $("rdOnline").textContent = stats.online ?? 0;
+      $("rdRegistered").textContent = devices.filter((d) => d.registered).length;
+      $("rdRelaySessions").textContent = hbbr.activeSessions ?? 0;
+      $("rdWaiting").textContent = hbbr.waitingPairs ?? 0;
+      const setIfIdle = (id, value) => {
+        const el = $(id);
+        if (el && document.activeElement !== el && value !== undefined && value !== null) el.value = value;
+      };
+      setIfIdle("rdSingle", cfg.singleBandwidthMbps);
+      setIfIdle("rdTotal", cfg.totalBandwidthMbps);
+      setIfIdle("rdLimit", cfg.limitSpeedMbps);
+      setIfIdle("rdThreshold", cfg.downgradeThreshold);
+      setIfIdle("rdStartCheck", cfg.downgradeStartCheckSec);
+      $("rdAlwaysRelay").checked = !!stats.alwaysUseRelay;
+      $("rdDevicesBody").innerHTML = devices.map((d) => {
+        const status = `${d.online ? '<span class="pill on"><span class="dot"></span>在线</span>' : '<span class="pill off"><span class="dot"></span>离线</span>'}
+          ${d.registered ? '<span class="pill">已注册</span>' : '<span class="pill off">未注册</span>'}
+          ${d.blocked ? '<span class="pill" style="background:#fdecec;color:#c93a3f;">已封禁</span>' : ''}`;
+        const owner = d.ownerPhone ? `${esc(d.ownerNickname || "—")}<div class="muted mono">${esc(d.ownerPhone)}</div>` : '<span class="muted">—</span>';
+        const actions = [
+          d.online ? `<button class="btn small" data-rd-kick="${esc(d.id)}">强制下线</button>` : "",
+          d.blocked ? `<button class="btn small" data-rd-unblock="${esc(d.id)}">解除封禁</button>` : `<button class="btn small" data-rd-block="${esc(d.id)}">封禁</button>`,
+          d.registered || d.ownerPhone ? `<button class="btn danger small" data-rd-delete="${esc(d.id)}">删除设备</button>` : "",
+        ].filter(Boolean).join(" ");
+        return `<tr>
+          <td class="mono">${esc(d.id)}</td>
+          <td>${esc(d.name || "—")}</td>
+          <td>${owner}</td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${status}</div></td>
+          <td class="mono muted">${esc(d.ip || "—")}</td>
+          <td><div style="display:flex;gap:6px;flex-wrap:wrap;">${actions || '<span class="muted">—</span>'}</div></td>
+        </tr>`;
+      }).join("");
+      $("rdDevicesEmpty").classList.toggle("hidden", devices.length > 0);
+      const usage = hbbr.usage || [];
+      $("rdUsageBody").innerHTML = usage.map((u) => `<tr>
+        <td class="mono">${esc(u.ip)}</td>
+        <td class="muted">${fmtDuration(u.elapsedMs)}</td>
+        <td>${fmtBytes(u.totalBytes)}</td>
+        <td class="muted">${u.highestKbps} kb/s</td>
+        <td class="muted">${u.speedKbps} kb/s</td>
+      </tr>`).join("");
+      $("rdUsageEmpty").classList.toggle("hidden", usage.length > 0);
+      $("rdBlocklist").textContent = (hbbr.blocklist || []).join(", ") || "（空）";
+      $("rdBlacklist").textContent = (hbbr.blacklist || []).join(", ") || "（空）";
+    }
+    async function loadRustdesk() {
+      try {
+        const rd = await api("/api/admin/rustdesk/overview");
+        renderRustdesk(rd);
+      } catch (error) {
+        $("rdStatus").textContent = "获取失败";
+        $("rdErrors").textContent = error.message;
+      }
+    }
+    async function rdAction(fn, okMsg) {
+      try { await fn(); await loadRustdesk(); }
+      catch (error) { alert(error.message); }
+    }
+    async function rdIpAction(which, action) {
+      const isBlock = which === "blocklist";
+      const input = $(isBlock ? "rdBlockIp" : "rdBlackIp");
+      const ip = input.value.trim();
+      if (!ip) { alert("请输入 IP 地址"); return; }
+      await rdAction(() => api(`/api/admin/rustdesk/${which}`, { method: "POST", body: JSON.stringify({ ip, action }) }));
+      if (action === "add") input.value = "";
+    }
+
+    async function load() {
+      if (!token) { showLogin(); return; }
+      try {
+        const data = await api("/api/admin/overview");
+        showDash();
+        render(data);
+        clearInterval(timer);
+        timer = setInterval(load, 15000);
+      } catch (error) {
+        if (String(error.message).includes("过期") || String(error.message).includes("管理员")) {
+          token = "";
+          localStorage.removeItem(TOKEN_KEY);
+          showLogin();
+        } else {
+          $("updatedAt").textContent = error.message;
+        }
+      }
+    }
+    $("loginBtn").addEventListener("click", async () => {
+      $("loginError").textContent = "";
+      const password = $("adminPassword").value;
+      if (!password) { $("loginError").textContent = "请输入管理员密码"; return; }
+      try {
+        const data = await api("/api/admin/login", { method: "POST", body: JSON.stringify({ password }) });
+        token = data.token;
+        localStorage.setItem(TOKEN_KEY, token);
+        $("adminPassword").value = "";
+        await load();
+      } catch (error) {
+        $("loginError").textContent = error.message;
+      }
+    });
+    $("adminPassword").addEventListener("keydown", (e) => { if (e.key === "Enter") $("loginBtn").click(); });
+    $("refreshBtn").addEventListener("click", () => void load());
+    $("logoutBtn").addEventListener("click", () => {
+      token = "";
+      localStorage.removeItem(TOKEN_KEY);
+      showLogin();
+    });
+    load();
+  </script>
+</body>
+</html>

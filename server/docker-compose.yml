@@ -1,0 +1,45 @@
+services:
+  signal:
+    build: .
+    container_name: ccc-desk-signal
+    restart: unless-stopped
+    environment:
+      SIGNALING_HOST: 0.0.0.0
+      SIGNALING_PORT: 8877
+      RELAY_PORT: 21117
+      RELAY_PUBLIC_HOST: ${DOMAIN:?set DOMAIN in server/.env}
+      DATA_FILE: /app/data/db.json
+      UPDATES_DIR: /app/updates
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD in server/.env}
+      RUSTDESK_HBBS_ADMIN: ${RUSTDESK_HBBS_ADMIN:-}
+      RUSTDESK_HBBR_ADMIN: ${RUSTDESK_HBBR_ADMIN:-}
+      RUSTDESK_ADMIN_TOKEN: ${RUSTDESK_ADMIN_TOKEN:-}
+    volumes:
+      - ./data:/app/data
+      - ./updates:/app/updates:ro
+    expose:
+      - "8877"
+    ports:
+      # Loopback-only debug port; public HTTP/WS traffic goes through Caddy on 443 (wss://).
+      - "127.0.0.1:8877:8877"
+      # Legacy TCP relay; the RustDesk-based client uses hbbr on 21127 instead.
+      - "21117:21117"
+
+  caddy:
+    image: caddy:2.8-alpine
+    restart: unless-stopped
+    depends_on:
+      - signal
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in server/.env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

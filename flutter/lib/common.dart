@@ -1607,7 +1607,10 @@ String translate(String name) {
   if (name.startsWith('Failed to') && name.contains(': ')) {
     return name.split(': ').map((x) => translate(x)).join(': ');
   }
-  return platformFFI.translate(name, localeName);
+  final text = platformFFI.translate(name, localeName);
+  return text.contains('RustDesk')
+      ? text.replaceAll('RustDesk', 'Ccc Desk')
+      : text;
 }
 
 // This function must be kept the same as the one in rust and sciter code.
@@ -3085,7 +3088,7 @@ int versionCmp(String v1, String v2) {
 }
 
 String getWindowName({WindowType? overrideType}) {
-  final name = bind.mainGetAppNameSync();
+  const name = 'Ccc Desk';
   switch (overrideType ?? kWindowType) {
     case WindowType.Main:
       return name;

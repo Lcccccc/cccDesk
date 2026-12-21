@@ -15,6 +15,8 @@ src/version.rs
 cert.pfx
 *.bak
 *png
+!flutter/assets/icon.png
+!docs/images/*.png
 *svg
 *jpg
 sciter.dll
@@ -61,3 +63,11 @@ flutter/web/
 # Local git worktrees
 .worktrees/
 flutter/*.sh
+
+# Local deployment config (real server addresses / keys)
+ccc_config.json
+
+# ccc-server build output and runtime data
+server/target/
+server/data/
+server/updates/

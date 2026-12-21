@@ -7,7 +7,6 @@ import 'package:desktop_multi_window/desktop_multi_window.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/widgets/overlay.dart';
-import 'package:flutter_hbb/desktop/pages/desktop_tab_page.dart';
 import 'package:flutter_hbb/desktop/pages/install_page.dart';
 import 'package:flutter_hbb/desktop/pages/server_page.dart';
 import 'package:flutter_hbb/desktop/screen/desktop_file_transfer_screen.dart';
@@ -24,6 +23,9 @@ import 'package:get/get.dart';
 import 'package:provider/provider.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'ccc/config.dart';
+import 'ccc/root.dart';
+import 'ccc/theme.dart' as ccc_theme;
 import 'common.dart';
 import 'consts.dart';
 import 'mobile/pages/home_page.dart';
@@ -134,6 +136,7 @@ Future<void> initEnv(String appType) async {
 void runMainApp(bool startService) async {
   // register uni links
   await initEnv(kAppTypeMain);
+  await ensureCccServerDefaults();
   checkUpdate();
   // trigger connection status updater
   await bind.mainCheckConnectStatus();
@@ -168,7 +171,7 @@ void runMainApp(bool startService) async {
       rustDeskWinManager.registerActiveWindow(kWindowMainId);
     }
     windowManager.setOpacity(1);
-    windowManager.setTitle(getWindowName());
+    windowManager.setTitle(isDesktop ? kCccAppName : getWindowName());
     // Do not use `windowManager.setResizable()` here.
     setResizable(!bind.isIncomingOnly());
   });
@@ -416,6 +419,9 @@ WindowOptions getHiddenTitleBarWindowOptions(
     backgroundColor: (isMacOS && isMainWindow) ? null : Colors.transparent,
     skipTaskbar: false,
     titleBarStyle: defaultTitleBarStyle,
+    // The Ccc main window draws its own title bar buttons; hide the macOS
+    // traffic lights so they do not overlap the Flutter title bar.
+    windowButtonVisibility: (isMacOS && isMainWindow) ? false : null,
     alwaysOnTop: alwaysOnTop,
   );
 }
@@ -497,14 +503,17 @@ class _AppState extends State<App> with WidgetsBindingObserver {
         child: GetMaterialApp(
           navigatorKey: globalKey,
           debugShowCheckedModeBanner: false,
-          title: isWeb
-              ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
-              : bind.mainGetAppNameSync(),
-          theme: MyTheme.lightTheme,
-          darkTheme: MyTheme.darkTheme,
-          themeMode: MyTheme.currentThemeMode(),
+          title: isDesktop
+              ? kCccAppName
+              : (isWeb
+                  ? '${bind.mainGetAppNameSync()} Web Client V2 (Preview)'
+                  : bind.mainGetAppNameSync()),
+          theme: isDesktop ? ccc_theme.buildAppTheme() : MyTheme.lightTheme,
+          darkTheme:
+              isDesktop ? ccc_theme.buildAppTheme() : MyTheme.darkTheme,
+          themeMode: isDesktop ? ThemeMode.light : MyTheme.currentThemeMode(),
           home: isDesktop
-              ? const DesktopTabPage()
+              ? const CccRootPage()
               : isWeb
                   ? WebHomePage()
                   : HomePage(),

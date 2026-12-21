@@ -1,0 +1,9 @@
+{
+  "CCC_SIGNALING_URL": "wss://desk.example.com",
+  "CCC_UPDATE_URL": "https://desk.example.com/updates/latest.yml",
+  "CCC_MAC_UPDATE_URL": "https://desk.example.com/updates/latest-mac.yml",
+  "CCC_ANDROID_UPDATE_URL": "https://desk.example.com/updates/android-latest.json",
+  "CCC_ID_SERVER": "203.0.113.10:21116",
+  "CCC_RELAY_SERVER": "203.0.113.10:21127",
+  "CCC_SERVER_KEY": "REPLACE_WITH_YOUR_HBBS_PUBLIC_KEY"
+}

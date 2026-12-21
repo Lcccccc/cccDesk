@@ -220,6 +220,14 @@ pub fn core_main() -> Option<CoreMainAction> {
         #[cfg(target_os = "macos")]
         {
             crate::platform::macos::try_remove_temp_update_dir(None);
+            // Without the LaunchAgent (daemon) the GUI process is the only
+            // process running, so spawn the tray helper here; otherwise hiding
+            // the main window would leave no way to bring it back.
+            if !crate::platform::macos::is_installed_daemon(false)
+                && !crate::check_process("--tray", true)
+            {
+                hbb_common::allow_err!(crate::run_me(vec!["--tray"]));
+            }
         }
 
         #[cfg(windows)]
@@ -414,7 +422,10 @@ pub fn core_main() -> Option<CoreMainAction> {
             #[cfg(target_os = "macos")]
             {
                 let handler = std::thread::spawn(move || crate::start_server(true, false));
-                crate::tray::start_tray();
+                // A tray process may already have been spawned by the GUI.
+                if !crate::check_process("--tray", false) {
+                    crate::tray::start_tray();
+                }
                 // prevent server exit when encountering errors from tray
                 hbb_common::allow_err!(handler.join());
             }

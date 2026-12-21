@@ -503,18 +503,20 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
           // workaround for https://github.com/rustdesk/rustdesk/issues/3131
           floatingActionButtonLocation: keyboardIsVisible
               ? FABLocation(FloatingActionButtonLocation.endFloat, 0, -35)
-              : null,
+              : FloatingActionButtonLocation.centerFloat,
           floatingActionButton: !showActionButton
               ? null
               : FloatingActionButton(
                   mini: !keyboardIsVisible,
+                  elevation: 0,
+                  shape: const CircleBorder(),
                   child: Icon(
                     (keyboardIsVisible || _showGestureHelp)
-                        ? Icons.expand_more
-                        : Icons.expand_less,
+                        ? Icons.expand_more_rounded
+                        : Icons.expand_less_rounded,
                     color: Colors.white,
                   ),
-                  backgroundColor: MyTheme.accent,
+                  backgroundColor: const Color(0xD91A1D26),
                   onPressed: () {
                     setState(() {
                       if (keyboardIsVisible) {
@@ -603,107 +605,92 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
     );
   }
 
+  Widget _uuBarButton(IconData icon, VoidCallback? onPressed) {
+    return IconButton(
+      color: Colors.white,
+      disabledColor: Colors.white38,
+      iconSize: 22,
+      padding: EdgeInsets.zero,
+      constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
+      icon: Icon(icon),
+      onPressed: onPressed,
+    );
+  }
+
   Widget getBottomAppBar() {
     final ffiModel = Provider.of<FfiModel>(context);
-    return BottomAppBar(
-      elevation: 10,
-      color: MyTheme.accent,
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: <Widget>[
-          Row(
-              children: <Widget>[
-                    IconButton(
-                      color: Colors.white,
-                      icon: Icon(Icons.clear),
-                      onPressed: () {
-                        clientClose(sessionId, gFFI);
-                      },
-                    ),
-                    if (bind.mainGetBuildinOption(
-                            key: kOptionHideToolbarDisplaySettings) !=
-                        'Y')
-                      IconButton(
-                        color: Colors.white,
-                        icon: Icon(Icons.tv),
-                        onPressed: () {
-                          setState(() => _showEdit = false);
-                          showOptions(context, widget.id, gFFI.dialogManager);
-                        },
-                      )
-                  ] +
-                  (isWebDesktop || ffiModel.viewOnly || !ffiModel.keyboard
-                      ? []
-                      : gFFI.ffiModel.isPeerAndroid
-                          ? [
-                              IconButton(
-                                  color: Colors.white,
-                                  icon: Icon(Icons.keyboard),
-                                  onPressed: openKeyboard),
-                              IconButton(
-                                color: Colors.white,
-                                icon: const Icon(Icons.build),
-                                onPressed: () => gFFI.dialogManager
-                                    .toggleMobileActionsOverlay(ffi: gFFI),
-                              )
-                            ]
-                          : [
-                              IconButton(
-                                  color: Colors.white,
-                                  icon: Icon(Icons.keyboard),
-                                  onPressed: openKeyboard),
-                              if (bind.mainGetBuildinOption(
-                                      key: kOptionHideToolbarKeyboardSettings) !=
-                                  'Y')
-                                IconButton(
-                                  color: Colors.white,
-                                  icon: Icon(gFFI.ffiModel.touchMode
-                                      ? Icons.touch_app
-                                      : Icons.mouse),
-                                  onPressed: () => setState(
-                                      () => _showGestureHelp = !_showGestureHelp),
-                                ),
-                            ]) +
-                  (isWeb
-                      ? []
-                      : <Widget>[
-                          futureBuilder(
-                              future: gFFI.invokeMethod(
-                                  "get_value", "KEY_IS_SUPPORT_VOICE_CALL"),
-                              hasData: (isSupportVoiceCall) => IconButton(
-                                    color: Colors.white,
-                                    icon: isAndroid && isSupportVoiceCall
-                                        ? SvgPicture.asset('assets/chat.svg',
-                                            colorFilter: ColorFilter.mode(
-                                                Colors.white, BlendMode.srcIn))
-                                        : Icon(Icons.message),
-                                    onPressed: () =>
-                                        isAndroid && isSupportVoiceCall
-                                            ? showChatOptions(widget.id)
-                                            : onPressedTextChat(widget.id),
-                                  ))
-                        ]) +
-                  [
-                    IconButton(
-                      color: Colors.white,
-                      icon: Icon(Icons.more_vert),
-                      onPressed: () {
-                        setState(() => _showEdit = false);
-                        showActions(widget.id);
-                      },
-                    ),
-                  ]),
-          Obx(() => IconButton(
-                color: Colors.white,
-                icon: Icon(Icons.expand_more),
-                onPressed: gFFI.ffiModel.waitForFirstImage.isTrue
-                    ? null
-                    : () {
-                        setState(() => _showBar = !_showBar);
-                      },
-              )),
+    final children = <Widget>[
+      _uuBarButton(Icons.close_rounded, () {
+        clientClose(sessionId, gFFI);
+      }),
+      if (bind.mainGetBuildinOption(key: kOptionHideToolbarDisplaySettings) !=
+          'Y')
+        _uuBarButton(Icons.tune_rounded, () {
+          setState(() => _showEdit = false);
+          showOptions(context, widget.id, gFFI.dialogManager);
+        }),
+      if (!(isWebDesktop || ffiModel.viewOnly || !ffiModel.keyboard))
+        if (gFFI.ffiModel.isPeerAndroid) ...[
+          _uuBarButton(Icons.keyboard_alt_outlined, openKeyboard),
+          _uuBarButton(
+              Icons.build_rounded,
+              () => gFFI.dialogManager.toggleMobileActionsOverlay(ffi: gFFI)),
+        ] else ...[
+          _uuBarButton(Icons.keyboard_alt_outlined, openKeyboard),
+          if (bind.mainGetBuildinOption(
+                  key: kOptionHideToolbarKeyboardSettings) !=
+              'Y')
+            _uuBarButton(
+              gFFI.ffiModel.touchMode
+                  ? Icons.touch_app_outlined
+                  : Icons.mouse_outlined,
+              () => setState(() => _showGestureHelp = !_showGestureHelp),
+            ),
         ],
+      if (!isWeb)
+        futureBuilder(
+            future: gFFI.invokeMethod("get_value", "KEY_IS_SUPPORT_VOICE_CALL"),
+            hasData: (isSupportVoiceCall) => _uuBarButton(
+                  Icons.chat_bubble_outline_rounded,
+                  () => isAndroid && isSupportVoiceCall
+                      ? showChatOptions(widget.id)
+                      : onPressedTextChat(widget.id),
+                )),
+      _uuBarButton(Icons.more_horiz_rounded, () {
+        setState(() => _showEdit = false);
+        showActions(widget.id);
+      }),
+      Obx(() => _uuBarButton(
+            Icons.expand_more_rounded,
+            gFFI.ffiModel.waitForFirstImage.isTrue
+                ? null
+                : () {
+                    setState(() => _showBar = !_showBar);
+                  },
+          )),
+    ];
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 10),
+        child: Container(
+          height: 52,
+          decoration: BoxDecoration(
+            color: const Color(0xD91A1D26),
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: Colors.white.withOpacity(0.08)),
+            boxShadow: const [
+              BoxShadow(
+                  color: Color(0x4D000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 6)),
+            ],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: children,
+          ),
+        ),
       ),
     );
   }

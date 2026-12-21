@@ -279,7 +279,7 @@ packages:
     source: hosted
     version: "0.3.4+2"
   crypto:
-    dependency: transitive
+    dependency: "direct main"
     description:
       name: crypto
       sha256: "1e445881f28f22d6140f181e07737b22f1e099a5e1ff94b0af2f9e4a463f4855"
@@ -339,8 +339,8 @@ packages:
     dependency: "direct main"
     description:
       path: "."
-      ref: 27d0a46fcff13153b46e0777fe92ff03a5834286
-      resolved-ref: 27d0a46fcff13153b46e0777fe92ff03a5834286
+      ref: "27d0a46fcff13153b46e0777fe92ff03a5834286"
+      resolved-ref: "27d0a46fcff13153b46e0777fe92ff03a5834286"
       url: "https://github.com/rustdesk-org/rustdesk_desktop_multi_window"
     source: git
     version: "0.1.0"
