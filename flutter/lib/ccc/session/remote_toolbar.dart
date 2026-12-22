@@ -4,7 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
 import '../../common.dart'
-    show SessionID, closeConnection, connect, showToast;
+    show
+        SessionID,
+        closeConnection,
+        connect,
+        isWeb,
+        openMonitorInNewTabOrWindow,
+        openMonitorInTheSameTab,
+        showToast;
 import '../../common/shared_state.dart' show PrivacyModeState;
 import '../../common/widgets/toolbar.dart' show toolbarPrivacyMode;
 import '../../consts.dart';
@@ -172,6 +179,24 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
       widget.ffi.canvasModel.updateViewStyle();
     } catch (error) {
       debugPrint('set view style failed: $error');
+    }
+  }
+
+  Future<void> _switchDisplay(int display) async {
+    final pi = widget.ffi.ffiModel.pi;
+    if (pi.currentDisplay == display) return;
+    try {
+      final useIndividualWindows = pi.isSupportMultiDisplay &&
+          bind.sessionGetDisplaysAsIndividualWindows(sessionId: _sessionId) ==
+              'Y';
+      if (useIndividualWindows) {
+        openMonitorInNewTabOrWindow(display, widget.id, pi);
+      } else {
+        openMonitorInTheSameTab(display, widget.ffi, pi);
+      }
+      if (mounted) setState(() {});
+    } catch (error) {
+      showToast('切换显示器失败：$error');
     }
   }
 
@@ -345,6 +370,16 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
           const SizedBox(width: 6),
           Container(width: 1, height: 14, color: const Color(0xFF2C3C5A)),
           const SizedBox(width: 4),
+          if (pi.displays.length > 1)
+            _PillButton(
+              icon: 'monitor',
+              tooltip: '切换显示器',
+              active: _panelOpen && _tab == 'display',
+              onTap: () => setState(() {
+                _panelOpen = true;
+                _tab = 'display';
+              }),
+            ),
           _PillButton(
             icon: 'control',
             tooltip: '控制中心',
@@ -582,9 +617,34 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
     }
     final currentWidth = rect?.width.round() ?? 0;
     final currentHeight = rect?.height.round() ?? 0;
+    final currentDisplay = pi.currentDisplay;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (pi.displays.length > 1) ...[
+          _panelTitle('显示器'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (var i = 0; i < pi.displays.length; i++)
+                _OptionChip(
+                  label: '显示器 ${i + 1}',
+                  selected: currentDisplay == i,
+                  onTap: () => _switchDisplay(i),
+                ),
+              if (!isWeb && pi.isSupportMultiDisplay)
+                _OptionChip(
+                  label: '全部屏幕',
+                  selected: currentDisplay == kAllDisplayValue,
+                  onTap: () => _switchDisplay(kAllDisplayValue),
+                ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          _panelNote('点击即可切换远端显示器；切换后会自动刷新画面。'),
+          const SizedBox(height: 14),
+        ],
         _panelTitle('分辨率'),
         if (pi.currentDisplay == kAllDisplayValue)
           _panelNote('当前为多显示器合并视图，切换到单个显示器后可调整分辨率。')
