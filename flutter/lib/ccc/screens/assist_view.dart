@@ -79,7 +79,7 @@ class _CccAssistViewState extends State<CccAssistView> {
                       controller: _id,
                       autofocus: true,
                       style: cccText(size: 16, weight: FontWeight.w600, letterSpacing: 1.0),
-                      decoration: cccInputDecoration(hint: '输入 9 位设备 ID').copyWith(
+                      decoration: cccInputDecoration(hint: '输入设备 ID').copyWith(
                         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
                       ),
                       onSubmitted: (_) => _connect(),

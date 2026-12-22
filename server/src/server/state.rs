@@ -320,6 +320,18 @@ pub fn mask_phone(phone: &str) -> String {
     }
 }
 
+/// RustDesk peer IDs are numeric (desktop IDs may have fewer than 9 digits,
+/// Android IDs are 10 digits) or custom alphanumeric IDs such as `my-desk-01`.
+/// Keep the account service in sync with what hbbs accepts instead of
+/// requiring exactly 9 digits.
+pub fn is_valid_device_id(id: &str) -> bool {
+    !id.is_empty()
+        && id.len() <= 64
+        && id
+            .chars()
+            .all(|ch| ch.is_ascii_alphanumeric() || ch == '-' || ch == '_')
+}
+
 pub fn is_valid_phone(phone: &str) -> bool {
     phone.len() == 11
         && phone.chars().enumerate().all(|(index, ch)| {

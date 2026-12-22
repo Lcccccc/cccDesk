@@ -14,9 +14,10 @@ use tokio::io::{AsyncReadExt, AsyncSeekExt};
 use tokio_util::io::ReaderStream;
 
 use super::state::{
-    allow_attempt, hash_password, is_valid_phone, issue_admin_token, issue_user_token, load_store,
-    mask_phone, now_ms, password_matches, random_hex, save_state_store, secret_equals, user_public,
-    verify_token, AppState, DeviceRecord, UserRecord, MAX_AUTH_ATTEMPTS,
+    allow_attempt, hash_password, is_valid_device_id, is_valid_phone, issue_admin_token,
+    issue_user_token, load_store, mask_phone, now_ms, password_matches, random_hex,
+    save_state_store, secret_equals, user_public, verify_token, AppState, DeviceRecord,
+    UserRecord, MAX_AUTH_ATTEMPTS,
 };
 
 pub fn client_addr(headers: &HeaderMap) -> String {
@@ -271,14 +272,14 @@ pub async fn api_login(
         if let Some(target) = store.users.iter_mut().find(|item| item.id == user.id) {
             target.last_login_at = updated.last_login_at;
         }
-        if device_id.len() == 9 && device_id.chars().all(|ch| ch.is_ascii_digit()) {
+        if is_valid_device_id(&device_id) {
             store
                 .removed_devices
                 .retain(|item| !(item.user_id == user.id && item.device_id == device_id));
         }
     }
     save_state_store(&state);
-    if device_id.len() == 9 && device_id.chars().all(|ch| ch.is_ascii_digit()) {
+    if is_valid_device_id(&device_id) {
         notify_hbbs_device_unblocked(&state, &device_id).await;
     }
     json_response(

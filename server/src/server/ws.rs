@@ -12,9 +12,10 @@ use serde_json::{json, Value};
 use tokio::sync::mpsc;
 
 use super::state::{
-    allow_attempt, now_ms, random_hex, save_state_store, user_public, AppState, AuthedClient,
-    ConnInfo, PendingRequest, RelayTicket, Room, Session, MAX_AUTH_ATTEMPTS, MAX_CREATE_ATTEMPTS,
-    MAX_JOIN_ATTEMPTS, MAX_ROOMS, PENDING_REQUEST_LIFETIME_MS, ROOM_LIFETIME_MS,
+    allow_attempt, is_valid_device_id, now_ms, random_hex, save_state_store, user_public,
+    AppState, AuthedClient, ConnInfo, PendingRequest, RelayTicket, Room, Session,
+    MAX_AUTH_ATTEMPTS, MAX_CREATE_ATTEMPTS, MAX_JOIN_ATTEMPTS, MAX_ROOMS,
+    PENDING_REQUEST_LIFETIME_MS, ROOM_LIFETIME_MS,
 };
 
 fn host_header_value(headers: &HeaderMap) -> String {
@@ -207,7 +208,7 @@ fn handle_auth(conn_id: u64, state: &AppState, message: &Value) {
         .unwrap_or("")
         .trim()
         .to_string();
-    if device_id.len() != 9 || !device_id.chars().all(|ch| ch.is_ascii_digit()) {
+    if !is_valid_device_id(&device_id) {
         state.send_to(
             conn_id,
             &json!({ "type": "auth:error", "message": "设备编号无效" }),
