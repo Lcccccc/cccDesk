@@ -286,7 +286,6 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
     return Obx(() {
       final hidden = widget.state.initialized.value && widget.state.hide.value;
       if (hidden) return const SizedBox.shrink();
-      final showDisplayTabs = widget.ffi.ffiModel.pi.displays.length > 1;
       return Stack(
         fit: StackFit.expand,
         children: [
@@ -296,13 +295,6 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
             right: 0,
             child: Center(child: _buildPill(context)),
           ),
-          if (showDisplayTabs)
-            Positioned(
-              top: 50,
-              left: 0,
-              right: 0,
-              child: Center(child: _buildDisplayTabs(context)),
-            ),
           if (_panelOpen) ...[
             Positioned.fill(
               child: GestureDetector(
@@ -312,7 +304,7 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
               ),
             ),
             Positioned(
-              top: showDisplayTabs ? 88 : 50,
+              top: 50,
               left: 0,
               right: 0,
               child: Center(child: _buildPanel(context)),
@@ -321,65 +313,6 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
         ],
       );
     });
-  }
-
-  Widget _buildDisplayTabs(BuildContext context) {
-    final pi = widget.ffi.ffiModel.pi;
-    final current = pi.currentDisplay;
-    final tabs = <MapEntry<int, String>>[
-      for (var i = 0; i < pi.displays.length; i++)
-        MapEntry(i, '屏幕 ${i + 1}'),
-      if (!isWeb && pi.isSupportMultiDisplay)
-        const MapEntry(kAllDisplayValue, '全部屏幕'),
-    ];
-    return Container(
-      height: 30,
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xE610192A),
-        borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: const Color(0xFF2A3A58)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x55000000), blurRadius: 12, offset: Offset(0, 4))
-        ],
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(width: 4),
-          const AppIcon('monitor', size: 13, color: Color(0xFF9FB3D1)),
-          const SizedBox(width: 4),
-          for (final entry in tabs)
-            GestureDetector(
-              onTap: () => _switchDisplay(entry.key),
-              behavior: HitTestBehavior.opaque,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 120),
-                margin: const EdgeInsets.symmetric(horizontal: 2, vertical: 3),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: current == entry.key
-                      ? CccColors.blue
-                      : Colors.transparent,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  entry.value,
-                  style: cccText(
-                    size: 11.5,
-                    color: current == entry.key ? Colors.white : _panelText2,
-                    weight: current == entry.key
-                        ? FontWeight.w600
-                        : FontWeight.w400,
-                  ),
-                ),
-              ),
-            ),
-          const SizedBox(width: 2),
-        ],
-      ),
-    );
   }
 
   Widget _buildPill(BuildContext context) {

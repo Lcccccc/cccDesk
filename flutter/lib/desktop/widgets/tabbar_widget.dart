@@ -245,6 +245,7 @@ class DesktopTab extends StatefulWidget {
   // Right click tab menu
   final TabMenuBuilder? tabMenuBuilder;
   final Widget? tail;
+  final Widget? subBar;
   final Future<bool> Function()? onWindowCloseButton;
   final TabBuilder? tabBuilder;
   final LabelGetter? labelGetter;
@@ -270,6 +271,7 @@ class DesktopTab extends StatefulWidget {
     this.pageViewBuilder,
     this.tabMenuBuilder,
     this.tail,
+    this.subBar,
     this.onWindowCloseButton,
     this.tabBuilder,
     this.labelGetter,
@@ -548,6 +550,7 @@ class _DesktopTabState extends State<DesktopTab>
           return Offstage();
         }
       }),
+      if (widget.subBar != null) widget.subBar!,
       Expanded(
           child: pageViewBuilder != null
               ? pageViewBuilder!(_buildPageView())

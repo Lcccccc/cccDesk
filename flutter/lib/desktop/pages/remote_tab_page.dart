@@ -8,6 +8,7 @@ import 'package:flutter_hbb/common.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/models/input_model.dart';
+import 'package:flutter_hbb/models/model.dart' show FFI;
 import 'package:flutter_hbb/models/state_model.dart';
 import 'package:flutter_hbb/desktop/pages/remote_page.dart';
 import 'package:flutter_hbb/desktop/widgets/remote_toolbar.dart';
@@ -144,6 +145,7 @@ class _ConnectionTabPageState extends State<ConnectionTabPage> {
           ],
         ),
         selectedBorderColor: MyTheme.accent,
+        subBar: _RemoteDisplayTabBar(tabController: tabController),
         pageViewBuilder: (pageView) => pageView,
         labelGetter: DesktopTab.tablabelGetter,
         tabBuilder: (key, icon, label, themeConf) => Obx(() {
@@ -624,5 +626,163 @@ class _RelativeMouseModeHint extends StatelessWidget {
         ),
       );
     });
+  }
+}
+
+/// Shows a slim bar of remote display tabs above the remote canvas when the
+/// active peer has more than one monitor. The bar lives in the window chrome
+/// (not over the remote video), so it does not intercept remote mouse input.
+class _RemoteDisplayTabBar extends StatefulWidget {
+  const _RemoteDisplayTabBar({required this.tabController});
+
+  final DesktopTabController tabController;
+
+  @override
+  State<_RemoteDisplayTabBar> createState() => _RemoteDisplayTabBarState();
+}
+
+class _RemoteDisplayTabBarState extends State<_RemoteDisplayTabBar> {
+  bool _retryScheduled = false;
+
+  void _scheduleRetry() {
+    if (_retryScheduled) return;
+    _retryScheduled = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _retryScheduled = false;
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Obx(() {
+      final state = widget.tabController.state.value;
+      if (state.tabs.isEmpty) return const SizedBox.shrink();
+      final index = state.selected;
+      if (index < 0 || index >= state.tabs.length) {
+        return const SizedBox.shrink();
+      }
+      final tab = state.tabs[index];
+      final page = tab.page;
+      if (page is! RemotePage) return const SizedBox.shrink();
+      FFI? ffi;
+      try {
+        ffi = page.ffi;
+      } catch (_) {
+        _scheduleRetry();
+        return const SizedBox.shrink();
+      }
+      return _RemoteDisplayTabStrip(
+        key: ValueKey('${tab.key}-display-tabs'),
+        ffi: ffi,
+      );
+    });
+  }
+}
+
+class _RemoteDisplayTabStrip extends StatefulWidget {
+  const _RemoteDisplayTabStrip({super.key, required this.ffi});
+
+  final FFI ffi;
+
+  @override
+  State<_RemoteDisplayTabStrip> createState() => _RemoteDisplayTabStripState();
+}
+
+class _RemoteDisplayTabStripState extends State<_RemoteDisplayTabStrip> {
+  @override
+  void initState() {
+    super.initState();
+    widget.ffi.ffiModel.addListener(_onModelChanged);
+  }
+
+  @override
+  void didUpdateWidget(covariant _RemoteDisplayTabStrip oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ffi != widget.ffi) {
+      oldWidget.ffi.ffiModel.removeListener(_onModelChanged);
+      widget.ffi.ffiModel.addListener(_onModelChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.ffi.ffiModel.removeListener(_onModelChanged);
+    super.dispose();
+  }
+
+  void _onModelChanged() {
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _switchDisplay(int display) async {
+    final pi = widget.ffi.ffiModel.pi;
+    if (pi.currentDisplay == display) return;
+    try {
+      openMonitorInTheSameTab(display, widget.ffi, pi);
+      if (mounted) setState(() {});
+    } catch (error) {
+      showToast('切换显示器失败：$error');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pi = widget.ffi.ffiModel.pi;
+    if (pi.displays.length <= 1) return const SizedBox.shrink();
+    final current = pi.currentDisplay;
+    final tabs = <MapEntry<int, String>>[
+      for (var i = 0; i < pi.displays.length; i++) MapEntry(i, '屏幕 ${i + 1}'),
+      if (!isWeb && pi.isSupportMultiDisplay)
+        const MapEntry(kAllDisplayValue, '全部屏幕'),
+    ];
+    return Container(
+      height: 34,
+      decoration: const BoxDecoration(
+        color: Color(0xFFF4F6FA),
+        border: Border(bottom: BorderSide(color: Color(0xFFE3E9F2))),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.monitor_outlined,
+                size: 15, color: Color(0xFF7D8BA1)),
+            const SizedBox(width: 8),
+            for (final entry in tabs)
+              Padding(
+                padding: const EdgeInsets.only(right: 6),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(6),
+                  onTap: () => _switchDisplay(entry.key),
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: current == entry.key
+                          ? const Color(0xFF2F6BFF)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(6),
+                    ),
+                    child: Text(
+                      entry.value,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: current == entry.key
+                            ? Colors.white
+                            : const Color(0xFF4B5B73),
+                        fontWeight: current == entry.key
+                            ? FontWeight.w600
+                            : FontWeight.w400,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
