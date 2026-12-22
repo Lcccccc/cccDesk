@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../config.dart';
 import '../state.dart';
 import '../icons.dart';
 import '../theme.dart';
@@ -179,7 +180,10 @@ class _CccAuthOverlayState extends State<CccAuthOverlay> {
             TextField(
               controller: _server,
               style: cccText(size: 13.5),
-              decoration: cccInputDecoration(hint: 'wss://desk.example.com'),
+              decoration: cccInputDecoration(
+                  hint: kCccDefaultSignalingUrl.isNotEmpty
+                      ? kCccDefaultSignalingUrl
+                      : 'wss://desk.example.com'),
             ),
             if (_error.isNotEmpty) ...[
               const SizedBox(height: 10),

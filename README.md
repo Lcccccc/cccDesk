@@ -194,26 +194,23 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-### 3. 配置自己的服务器
+### 3. 服务器配置
 
-复制配置模板并填入你的服务器信息（`ccc_config.json` 已加入 `.gitignore`，不会提交到仓库）：
+仓库根目录的 `ccc_config.json` 已提交并默认指向 Ccc Desk 官方服务器，克隆后直接构建即可注册到该服务器并打开登录 / 注册页面，不需要额外准备配置文件。`flutter/lib/ccc/config.dart` 中也内置了同一组默认值，即使不传 `--dart-define-from-file` 也能直接运行。
 
-```bash
-cp deploy/config/ccc_config.example.json ccc_config.json
-```
+需要自建服务器时，修改根目录的 `ccc_config.json`（或复制 `deploy/config/ccc_config.example.json` 后编辑），重新构建客户端即可覆盖默认值：
 
-| 字段 | 说明 | 示例 |
+| 字段 | 说明 | 当前默认值 |
 | --- | --- | --- |
-| `CCC_SIGNALING_URL` | 账号 / 设备 / 信令服务地址（WebSocket） | `wss://desk.example.com` |
-| `CCC_ID_SERVER` | RustDesk hbbs 地址（`host:port`） | `203.0.113.10:21116` |
-| `CCC_RELAY_SERVER` | RustDesk hbbr 地址（`host:port`） | `203.0.113.10:21127` |
-| `CCC_SERVER_KEY` | hbbs 公钥（`id_ed25519.pub` 内容） | `AbCdEf...=` |
-| `CCC_UPDATE_URL` | Windows 更新清单地址 | `https://desk.example.com/updates/latest.yml` |
-| `CCC_MAC_UPDATE_URL` | macOS 更新清单地址 | `https://desk.example.com/updates/latest-mac.yml` |
-| `CCC_ANDROID_UPDATE_URL` | Android 更新清单地址 | `https://desk.example.com/updates/android-latest.json` |
+| `CCC_SIGNALING_URL` | 账号 / 设备 / 信令服务地址（WebSocket） | `wss://desk.lccc1991.cn` |
+| `CCC_ID_SERVER` | RustDesk hbbs 地址（`host:port`） | `175.178.149.91:21116` |
+| `CCC_RELAY_SERVER` | RustDesk hbbr 地址（`host:port`） | `175.178.149.91:21127` |
+| `CCC_SERVER_KEY` | hbbs 公钥（`id_ed25519.pub` 内容） | `23j0uXnhdfwv8RnNl8E2h0vNxhJanjUPt9LDGNxeSHg=` |
+| `CCC_UPDATE_URL` | Windows 更新清单地址 | `https://desk.lccc1991.cn/updates/latest.yml` |
+| `CCC_MAC_UPDATE_URL` | macOS 更新清单地址 | `https://desk.lccc1991.cn/updates/latest-mac.yml` |
+| `CCC_ANDROID_UPDATE_URL` | Android 更新清单地址 | `https://desk.lccc1991.cn/updates/android-latest.json` |
 
-> 不提供 `ccc_config.json` 也能构建：客户端不会内置任何私有服务器，登录页可手动填写信令服务器地址；
-> 未配置 ID / 中继服务器时 RustDesk 内核使用其默认公共服务器。
+> 登录 / 注册页默认填入 `CCC_SIGNALING_URL`，后台请求也默认使用该地址；仍可在登录页手动修改信令服务器地址。
 
 ### 4. 构建 Windows 客户端
 
@@ -426,9 +423,10 @@ curl -I https://your-domain.example/admin
 
 ### 5. 客户端对接
 
-1. 把 `CCC_SIGNALING_URL`、`CCC_ID_SERVER`、`CCC_RELAY_SERVER`、`CCC_SERVER_KEY` 写入 `ccc_config.json`，重新构建客户端（见[配置自己的服务器](#配置自己的服务器)）。
-2. 首次登录也可以在登录页手动填写信令服务器地址。
-3. 客户端自动连接 `hbbs` 注册 ID，账号在线状态通过 `wss://your-domain.example` 同步。
+1. 默认 `ccc_config.json` 已指向 Ccc Desk 官方服务器（`wss://desk.lccc1991.cn`、`175.178.149.91:21116` / `21127` 及对应公钥），克隆后直接构建即可运行测试。
+2. 自建部署时修改 `ccc_config.json` 中的 `CCC_SIGNALING_URL`、`CCC_ID_SERVER`、`CCC_RELAY_SERVER`、`CCC_SERVER_KEY` 并重新构建客户端（见[服务器配置](#3-服务器配置)）。
+3. 首次登录也可以在登录页手动填写信令服务器地址。
+4. 客户端自动连接 `hbbs` 注册 ID，账号在线状态通过 `wss://desk.lccc1991.cn` 同步。
 
 ## 使用文档
 
@@ -542,7 +540,7 @@ size: 12345678
 
 - 远程会话数据使用 RustDesk 协议的端到端加密，中继服务器只转发加密流量。
 - 账号服务保存手机号、密码哈希（加盐）与设备信息；部署时请设置强 `ADMIN_PASSWORD`，并将 `ccc-server` 与 hbbs/hbbr 的管理端口限制在 `127.0.0.1`。
-- `ccc_config.json` 包含你的服务器地址与公钥，已加入 `.gitignore`，请勿提交到仓库；`id_ed25519` 私钥只保留在服务端数据目录中。
+- `ccc_config.json` 提交的是公开的服务器地址与 hbbs 公钥（用于客户端连接），不包含任何私钥或管理密码；`id_ed25519` 私钥、`ADMIN_PASSWORD`、`RUSTDESK_ADMIN_TOKEN` 只保留在服务端，不要提交到仓库。
 - 如果发现安全问题，请通过 GitHub Issues 或仓库主页提供的联系方式私下报告，不要在公开 Issue 中披露利用细节。
 
 ## 参与贡献

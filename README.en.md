@@ -195,26 +195,23 @@ flutter pub get
 dart run build_runner build --delete-conflicting-outputs
 ```
 
-### 3. Configure your own server
+### 3. Server configuration
 
-Copy the template and fill in your server details (`ccc_config.json` is git-ignored):
+The repository ships a committed `ccc_config.json` pointing at the official Ccc Desk server, so a fresh clone builds and registers against it out of the box — the sign-in / registration page and the backend API both use this address by default. The same defaults are compiled into `flutter/lib/ccc/config.dart`, so building without `--dart-define-from-file` also works.
 
-```bash
-cp deploy/config/ccc_config.example.json ccc_config.json
-```
+To self-host, edit `ccc_config.json` at the repository root (or copy and edit `deploy/config/ccc_config.example.json`) and rebuild:
 
-| Field | Description | Example |
+| Field | Description | Current default |
 | --- | --- | --- |
-| `CCC_SIGNALING_URL` | Account / device / signaling endpoint (WebSocket) | `wss://desk.example.com` |
-| `CCC_ID_SERVER` | RustDesk hbbs address (`host:port`) | `203.0.113.10:21116` |
-| `CCC_RELAY_SERVER` | RustDesk hbbr address (`host:port`) | `203.0.113.10:21127` |
-| `CCC_SERVER_KEY` | hbbs public key (`id_ed25519.pub`) | `AbCdEf...=` |
-| `CCC_UPDATE_URL` | Windows update manifest | `https://desk.example.com/updates/latest.yml` |
-| `CCC_MAC_UPDATE_URL` | macOS update manifest | `https://desk.example.com/updates/latest-mac.yml` |
-| `CCC_ANDROID_UPDATE_URL` | Android update manifest | `https://desk.example.com/updates/android-latest.json` |
+| `CCC_SIGNALING_URL` | Account / device / signaling endpoint (WebSocket) | `wss://desk.lccc1991.cn` |
+| `CCC_ID_SERVER` | RustDesk hbbs address (`host:port`) | `175.178.149.91:21116` |
+| `CCC_RELAY_SERVER` | RustDesk hbbr address (`host:port`) | `175.178.149.91:21127` |
+| `CCC_SERVER_KEY` | hbbs public key (`id_ed25519.pub`) | `23j0uXnhdfwv8RnNl8E2h0vNxhJanjUPt9LDGNxeSHg=` |
+| `CCC_UPDATE_URL` | Windows update manifest | `https://desk.lccc1991.cn/updates/latest.yml` |
+| `CCC_MAC_UPDATE_URL` | macOS update manifest | `https://desk.lccc1991.cn/updates/latest-mac.yml` |
+| `CCC_ANDROID_UPDATE_URL` | Android update manifest | `https://desk.lccc1991.cn/updates/android-latest.json` |
 
-> Building without `ccc_config.json` is supported: no private server is baked in and the sign-in page lets you type a signaling URL.
-> Without ID / relay servers configured, the RustDesk core falls back to its default public servers.
+> The sign-in page pre-fills `CCC_SIGNALING_URL` and the backend uses it by default; it can still be changed manually on the sign-in page.
 
 ### 4. Build for Windows
 
@@ -543,7 +540,7 @@ The downloaded package is opened with the default handler (`.dmg` mounts automat
 
 - Remote session traffic is end-to-end encrypted by the RustDesk protocol; relay servers only forward encrypted traffic.
 - The account service stores phone numbers, salted password hashes and device info. Set a strong `ADMIN_PASSWORD` and keep `ccc-server` and hbbs/hbbr admin ports bound to `127.0.0.1`.
-- `ccc_config.json` contains your server address and public key; it is git-ignored — never commit it. Keep the `id_ed25519` private key only in the server data directory.
+- `ccc_config.json` contains only public connection details (server address and hbbs public key) and is committed as the default configuration. Never commit the `id_ed25519` private key, `ADMIN_PASSWORD` or `RUSTDESK_ADMIN_TOKEN`; keep them on the server only.
 - To report a security issue, please contact the maintainer privately (or open a GitHub issue without exploit details).
 
 ## Contributing

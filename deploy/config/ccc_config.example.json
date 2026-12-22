@@ -1,9 +1,9 @@
 {
-  "CCC_SIGNALING_URL": "wss://desk.example.com",
-  "CCC_UPDATE_URL": "https://desk.example.com/updates/latest.yml",
-  "CCC_MAC_UPDATE_URL": "https://desk.example.com/updates/latest-mac.yml",
-  "CCC_ANDROID_UPDATE_URL": "https://desk.example.com/updates/android-latest.json",
-  "CCC_ID_SERVER": "203.0.113.10:21116",
-  "CCC_RELAY_SERVER": "203.0.113.10:21127",
-  "CCC_SERVER_KEY": "REPLACE_WITH_YOUR_HBBS_PUBLIC_KEY"
+  "CCC_SIGNALING_URL": "wss://desk.lccc1991.cn",
+  "CCC_UPDATE_URL": "https://desk.lccc1991.cn/updates/latest.yml",
+  "CCC_MAC_UPDATE_URL": "https://desk.lccc1991.cn/updates/latest-mac.yml",
+  "CCC_ANDROID_UPDATE_URL": "https://desk.lccc1991.cn/updates/android-latest.json",
+  "CCC_ID_SERVER": "175.178.149.91:21116",
+  "CCC_RELAY_SERVER": "175.178.149.91:21127",
+  "CCC_SERVER_KEY": "23j0uXnhdfwv8RnNl8E2h0vNxhJanjUPt9LDGNxeSHg="
 }

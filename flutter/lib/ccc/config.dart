@@ -10,24 +10,27 @@ const String kCccMobileVersion = '0.8.2';
 
 /// Deployment-specific settings, injected at build time:
 ///   flutter build windows --release --dart-define-from-file=../ccc_config.json
-/// See deploy/config/ccc_config.example.json. Defaults are intentionally empty
-/// so no private server details live in the repository.
-const String kCccDefaultSignalingUrl =
-    String.fromEnvironment('CCC_SIGNALING_URL', defaultValue: '');
-const String kCccUpdateUrl =
-    String.fromEnvironment('CCC_UPDATE_URL', defaultValue: '');
-const String kCccMacUpdateUrl =
-    String.fromEnvironment('CCC_MAC_UPDATE_URL', defaultValue: '');
-const String kCccAndroidUpdateUrl =
-    String.fromEnvironment('CCC_ANDROID_UPDATE_URL', defaultValue: '');
+/// See deploy/config/ccc_config.example.json. Defaults point at the official
+/// Ccc Desk server so a fresh clone builds and runs out of the box; override
+/// them in ccc_config.json or with --dart-define for a self-hosted deployment.
+const String kCccDefaultSignalingUrl = String.fromEnvironment(
+    'CCC_SIGNALING_URL',
+    defaultValue: 'wss://desk.lccc1991.cn');
+const String kCccUpdateUrl = String.fromEnvironment('CCC_UPDATE_URL',
+    defaultValue: 'https://desk.lccc1991.cn/updates/latest.yml');
+const String kCccMacUpdateUrl = String.fromEnvironment('CCC_MAC_UPDATE_URL',
+    defaultValue: 'https://desk.lccc1991.cn/updates/latest-mac.yml');
+const String kCccAndroidUpdateUrl = String.fromEnvironment(
+    'CCC_ANDROID_UPDATE_URL',
+    defaultValue: 'https://desk.lccc1991.cn/updates/android-latest.json');
 
 /// Self-hosted RustDesk ID/relay servers (hbbs / hbbr).
-const String kCccRendezvousServer =
-    String.fromEnvironment('CCC_ID_SERVER', defaultValue: '');
-const String kCccRelayServer =
-    String.fromEnvironment('CCC_RELAY_SERVER', defaultValue: '');
-const String kCccServerKey =
-    String.fromEnvironment('CCC_SERVER_KEY', defaultValue: '');
+const String kCccRendezvousServer = String.fromEnvironment('CCC_ID_SERVER',
+    defaultValue: '175.178.149.91:21116');
+const String kCccRelayServer = String.fromEnvironment('CCC_RELAY_SERVER',
+    defaultValue: '175.178.149.91:21127');
+const String kCccServerKey = String.fromEnvironment('CCC_SERVER_KEY',
+    defaultValue: '23j0uXnhdfwv8RnNl8E2h0vNxhJanjUPt9LDGNxeSHg=');
 
 /// Platform identifier reported to the Ccc account service.
 String cccLocalPlatform() {
