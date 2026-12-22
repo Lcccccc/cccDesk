@@ -64,8 +64,10 @@ flutter/web/
 .worktrees/
 flutter/*.sh
 
-# ccc_config.json is committed with the official Ccc Desk server defaults.
-# Override it locally or pass --dart-define values for a self-hosted deployment.
+# Official build config (contains the official server address / key).
+# Official website packages are built with this file via
+# --dart-define-from-file=../ccc_config.json; source builds do not need it.
+ccc_config.json
 
 # ccc-server build output and runtime data
 server/target/

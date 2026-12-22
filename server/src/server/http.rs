@@ -108,6 +108,18 @@ pub async fn update_file(
         "text/yaml; charset=utf-8"
     } else if file_name.ends_with(".json") {
         "application/json; charset=utf-8"
+    } else if file_name.ends_with(".png") {
+        "image/png"
+    } else if file_name.ends_with(".jpg") || file_name.ends_with(".jpeg") {
+        "image/jpeg"
+    } else if file_name.ends_with(".svg") {
+        "image/svg+xml"
+    } else if file_name.ends_with(".ico") {
+        "image/x-icon"
+    } else if file_name.ends_with(".css") {
+        "text/css; charset=utf-8"
+    } else if file_name.ends_with(".js") {
+        "application/javascript; charset=utf-8"
     } else {
         "application/octet-stream"
     };

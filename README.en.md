@@ -10,6 +10,8 @@
 </p>
 
 <p align="center">
+  <a href="https://desk.lccc1991.cn"><b>Official website / downloads: https://desk.lccc1991.cn</b></a><br>
+  <a href="https://github.com/Lcccccc/cccDesk">GitHub repository</a> ·
   <b>English</b> | <a href="README.md">简体中文</a>
 </p>
 
@@ -197,21 +199,24 @@ dart run build_runner build --delete-conflicting-outputs
 
 ### 3. Server configuration
 
-The repository ships a committed `ccc_config.json` pointing at the official Ccc Desk server, so a fresh clone builds and registers against it out of the box — the sign-in / registration page and the backend API both use this address by default. The same defaults are compiled into `flutter/lib/ccc/config.dart`, so building without `--dart-define-from-file` also works.
+**Official website downloads** (<https://desk.lccc1991.cn>) are built with the official Ccc Desk server configuration injected (account / signaling URL, hbbs, hbbr, public key and update URLs), so they work immediately after installation.
 
-To self-host, edit `ccc_config.json` at the repository root (or copy and edit `deploy/config/ccc_config.example.json`) and rebuild:
+**Building from GitHub source** does not include official server settings by default (`flutter/lib/ccc/config.dart` defaults are empty and `ccc_config.json` is git-ignored). You can either:
 
-| Field | Description | Current default |
+- build without a config file: no server is baked in, and the signaling URL can be entered on the sign-in page;
+- self-host: copy `deploy/config/ccc_config.example.json` to `ccc_config.json`, fill in your own server details, and build with `--dart-define-from-file=../ccc_config.json` (or pass `--dart-define` values):
+
+| Field | Description | Example |
 | --- | --- | --- |
-| `CCC_SIGNALING_URL` | Account / device / signaling endpoint (WebSocket) | `wss://desk.lccc1991.cn` |
-| `CCC_ID_SERVER` | RustDesk hbbs address (`host:port`) | `175.178.149.91:21116` |
-| `CCC_RELAY_SERVER` | RustDesk hbbr address (`host:port`) | `175.178.149.91:21127` |
-| `CCC_SERVER_KEY` | hbbs public key (`id_ed25519.pub`) | `23j0uXnhdfwv8RnNl8E2h0vNxhJanjUPt9LDGNxeSHg=` |
-| `CCC_UPDATE_URL` | Windows update manifest | `https://desk.lccc1991.cn/updates/latest.yml` |
-| `CCC_MAC_UPDATE_URL` | macOS update manifest | `https://desk.lccc1991.cn/updates/latest-mac.yml` |
-| `CCC_ANDROID_UPDATE_URL` | Android update manifest | `https://desk.lccc1991.cn/updates/android-latest.json` |
+| `CCC_SIGNALING_URL` | Account / device / signaling endpoint (WebSocket) | `wss://desk.example.com` |
+| `CCC_ID_SERVER` | RustDesk hbbs address (`host:port`) | `203.0.113.10:21116` |
+| `CCC_RELAY_SERVER` | RustDesk hbbr address (`host:port`) | `203.0.113.10:21127` |
+| `CCC_SERVER_KEY` | hbbs public key (`id_ed25519.pub`) | `AbCdEf...=` |
+| `CCC_UPDATE_URL` | Windows update manifest | `https://desk.example.com/updates/latest.yml` |
+| `CCC_MAC_UPDATE_URL` | macOS update manifest | `https://desk.example.com/updates/latest-mac.yml` |
+| `CCC_ANDROID_UPDATE_URL` | Android update manifest | `https://desk.example.com/updates/android-latest.json` |
 
-> The sign-in page pre-fills `CCC_SIGNALING_URL` and the backend uses it by default; it can still be changed manually on the sign-in page.
+> Without `CCC_SIGNALING_URL` the sign-in page leaves the server field empty and you can enter it manually; with it, both the sign-in page and backend requests use that address by default.
 
 ### 4. Build for Windows
 
@@ -424,9 +429,10 @@ curl -I https://your-domain.example/admin
 
 ### 5. Point the client at your server
 
-1. Put `CCC_SIGNALING_URL`, `CCC_ID_SERVER`, `CCC_RELAY_SERVER` and `CCC_SERVER_KEY` into `ccc_config.json` and rebuild the client (see [Configuring Your Own Server](#configuring-your-own-server)).
-2. The signaling URL can also be entered on the sign-in page.
-3. The client registers its ID with `hbbs` and syncs account presence over `wss://your-domain.example`.
+1. Official downloads are preconfigured with the official server (`wss://desk.lccc1991.cn`, `175.178.149.91:21116` / `21127` and the matching public key) and work immediately after sign-in.
+2. To self-host, copy `deploy/config/ccc_config.example.json` to `ccc_config.json`, fill in `CCC_SIGNALING_URL`, `CCC_ID_SERVER`, `CCC_RELAY_SERVER` and `CCC_SERVER_KEY`, and rebuild the client (see [Configuring Your Own Server](#configuring-your-own-server)).
+3. A source build without a config file can enter the signaling URL on the sign-in page.
+4. The client registers its ID with `hbbs` and syncs account presence over the configured `wss://` address.
 
 ## Usage
 
@@ -540,7 +546,7 @@ The downloaded package is opened with the default handler (`.dmg` mounts automat
 
 - Remote session traffic is end-to-end encrypted by the RustDesk protocol; relay servers only forward encrypted traffic.
 - The account service stores phone numbers, salted password hashes and device info. Set a strong `ADMIN_PASSWORD` and keep `ccc-server` and hbbs/hbbr admin ports bound to `127.0.0.1`.
-- `ccc_config.json` contains only public connection details (server address and hbbs public key) and is committed as the default configuration. Never commit the `id_ed25519` private key, `ADMIN_PASSWORD` or `RUSTDESK_ADMIN_TOKEN`; keep them on the server only.
+- `ccc_config.json` is git-ignored and is only used when building official packages; source builds do not include the official server settings. Never commit the `id_ed25519` private key, `ADMIN_PASSWORD` or `RUSTDESK_ADMIN_TOKEN`; keep them on the server only.
 - To report a security issue, please contact the maintainer privately (or open a GitHub issue without exploit details).
 
 ## Contributing

@@ -25,12 +25,12 @@ macOS 适配已包含在源码里，按下面步骤在 Mac 上构建即可。
 
 ```bash
 export VCPKG_ROOT=~/vcpkg          # 如果还没设置
-# 仓库根目录已自带默认 ccc_config.json（指向 Ccc Desk 官方服务器）；自建时可修改它
+cp deploy/config/ccc_config.example.json ccc_config.json   # 填入你自己的服务器信息（可跳过）
 bash deploy/macos/build_macos.sh
 ```
 
-`ccc_config.json` 位于仓库根目录并已提交到仓库，脚本会自动通过
-`--dart-define-from-file` 传给 Flutter；也可以用环境变量 `CCC_CONFIG_FILE=/path/to/ccc_config.json` 指定其他配置。
+`ccc_config.json` 位于仓库根目录且已加入 `.gitignore`（官网安装包构建时才会注入官方配置），脚本会自动通过
+`--dart-define-from-file` 传给 Flutter；也可以用环境变量 `CCC_CONFIG_FILE=/path/to/ccc_config.json` 指定。
 字段说明见根目录 `README.md` 的「配置自己的服务器」一节。不提供配置时，客户端以占位符/未配置状态构建，
 可在登录页手动填写信令服务器地址。
 

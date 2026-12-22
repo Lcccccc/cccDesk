@@ -5,7 +5,7 @@ use std::time::Duration;
 use axum::extract::ws::{Message, WebSocket, WebSocketUpgrade};
 use axum::extract::{ConnectInfo, State};
 use axum::http::HeaderMap;
-use axum::response::{IntoResponse, Response};
+use axum::response::{Html, IntoResponse, Response};
 use futures_util::{SinkExt, StreamExt};
 use rand::Rng;
 use serde_json::{json, Value};
@@ -30,8 +30,11 @@ fn host_header_value(headers: &HeaderMap) -> String {
     raw.split(':').next().unwrap_or("").to_string()
 }
 
+const SITE_HTML: &str = include_str!("site.html");
+
 /// Handles both `GET /` (legacy clients connect to the bare signaling URL) and
-/// `GET /ws`: WebSocket upgrade requests are accepted, plain HTTP gets health text.
+/// `GET /ws`: WebSocket upgrade requests are accepted, plain HTTP gets the
+/// product website.
 pub async fn root_handler(
     ws: Result<
         WebSocketUpgrade,
@@ -47,7 +50,7 @@ pub async fn root_handler(
             let address = addr.to_string();
             ws.on_upgrade(move |socket| handle_socket(socket, state, address, host))
         }
-        Err(_) => "Ccc Desk signaling + relay service\n".into_response(),
+        Err(_) => Html(SITE_HTML).into_response(),
     }
 }
 

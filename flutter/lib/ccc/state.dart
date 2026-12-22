@@ -250,7 +250,7 @@ class CccState extends ChangeNotifier {
     final normalized = normalizeSignalingUrl(
         serverUrl.trim().isEmpty ? signalingUrl : serverUrl.trim());
     if (normalized.isEmpty) {
-      throw CccApiException('请填写信令服务器地址（例如 $kCccDefaultSignalingUrl）');
+      throw CccApiException('请填写信令服务器地址（例如 wss://desk.example.com）');
     }
     signalingUrl = normalized;
     _setupApi();

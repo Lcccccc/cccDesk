@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Ccc Desk · 开源远程桌面</title>
+  <meta name="description" content="Ccc Desk 是一款基于 RustDesk 内核的开源远程桌面软件，支持账号设备同步、低延迟远程控制、自建服务器与多端协同。" />
+  <link rel="icon" type="image/png" href="/updates/site-icon.png" />
+  <style>
+    :root {
+      --bg: #060d1c;
+      --bg-soft: #0a152b;
+      --card: #0f1c36;
+      --card-2: #122344;
+      --line: rgba(255, 255, 255, 0.09);
+      --text: #eef3ff;
+      --text-2: #b8c5de;
+      --muted: #8797b5;
+      --blue: #2f6bff;
+      --blue-2: #4d8dff;
+      --cyan: #00c2ff;
+      --green: #22c55e;
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    img { max-width: 100%; display: block; }
+    .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+
+    /* nav */
+    .nav {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(6, 13, 28, 0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner { height: 66px; display: flex; align-items: center; gap: 28px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: .2px; }
+    .brand img { width: 34px; height: 34px; border-radius: 10px; }
+    .nav-links { display: flex; gap: 24px; margin-left: auto; font-size: 14px; color: var(--text-2); }
+    .nav-links a:hover { color: #fff; }
+    .nav-cta {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 9px 16px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--blue-2), var(--blue));
+      color: #fff; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 8px 24px rgba(47, 107, 255, .35);
+    }
+    .nav-cta:hover { filter: brightness(1.08); }
+
+    /* hero */
+    .hero { position: relative; overflow: hidden; padding: 84px 0 64px; }
+    .hero::before {
+      content: ""; position: absolute; inset: -30% -10% auto auto;
+      width: 760px; height: 760px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(47, 107, 255, .38), rgba(0, 194, 255, .10) 45%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-grid { display: grid; grid-template-columns: 1.04fr .96fr; gap: 48px; align-items: center; position: relative; }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 13px; border-radius: 999px;
+      border: 1px solid rgba(77, 141, 255, .35);
+      background: rgba(47, 107, 255, .12);
+      color: #bcd2ff; font-size: 12.5px; letter-spacing: .3px;
+    }
+    .badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+    h1 { margin: 20px 0 14px; font-size: clamp(34px, 4.4vw, 54px); line-height: 1.16; letter-spacing: -.5px; }
+    h1 span { background: linear-gradient(100deg, #8fb5ff, #4d8dff 45%, #5fe0ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { margin: 0 0 26px; color: var(--text-2); font-size: 16px; max-width: 560px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 9px;
+      height: 46px; padding: 0 22px; border-radius: 12px;
+      font-size: 14.5px; font-weight: 600; transition: transform .15s ease, filter .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: linear-gradient(135deg, #4d8dff, #2f6bff); color: #fff; box-shadow: 0 10px 30px rgba(47, 107, 255, .35); }
+    .btn-secondary { background: rgba(255, 255, 255, .06); border: 1px solid var(--line); color: var(--text); }
+    .btn-secondary:hover { background: rgba(255, 255, 255, .1); }
+    .btn svg { width: 18px; height: 18px; }
+    .hero-note { margin-top: 18px; color: var(--muted); font-size: 13px; }
+    .hero-note strong { color: #cfe0ff; font-weight: 600; }
+
+    .shot-frame {
+      position: relative; border-radius: 20px; padding: 10px;
+      background: linear-gradient(145deg, rgba(77, 141, 255, .45), rgba(0, 194, 255, .12) 45%, rgba(255, 255, 255, .06));
+      box-shadow: 0 30px 80px rgba(0, 0, 0, .5);
+    }
+    .shot-frame img { border-radius: 13px; }
+    .float-tag {
+      position: absolute; padding: 9px 14px; border-radius: 12px;
+      background: rgba(10, 21, 43, .92); border: 1px solid var(--line);
+      font-size: 12.5px; color: var(--text-2); box-shadow: 0 12px 30px rgba(0, 0, 0, .35);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .float-tag b { color: #fff; font-weight: 600; }
+    .float-tag .pill-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); }
+    .tag-a { left: -18px; bottom: 26px; }
+    .tag-b { right: -14px; top: 22px; }
+
+    /* sections */
+    section { padding: 64px 0; }
+    .section-head { margin-bottom: 34px; }
+    .eyebrow { color: #7fa8ff; font-size: 12.5px; font-weight: 600; letter-spacing: 1.6px; text-transform: uppercase; }
+    h2 { margin: 8px 0 8px; font-size: clamp(24px, 3vw, 34px); letter-spacing: -.3px; }
+    .section-head p { margin: 0; color: var(--muted); font-size: 15px; max-width: 640px; }
+
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .feature {
+      padding: 24px; border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(255, 255, 255, .045), rgba(255, 255, 255, .015));
+      border: 1px solid var(--line);
+    }
+    .feature .ico {
+      width: 40px; height: 40px; border-radius: 11px; display: grid; place-items: center;
+      background: rgba(47, 107, 255, .16); color: #8fb5ff; margin-bottom: 14px;
+    }
+    .feature .ico svg { width: 21px; height: 21px; }
+    .feature h3 { margin: 0 0 7px; font-size: 16px; }
+    .feature p { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    .gallery { display: grid; grid-template-columns: 1.35fr .65fr; gap: 18px; }
+    .gallery-item { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: var(--card); }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-side { display: grid; grid-template-rows: 1fr 1fr; gap: 18px; }
+
+    /* downloads */
+    .downloads { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .dl-card {
+      padding: 26px; border-radius: var(--radius); border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(18, 35, 68, .9), rgba(10, 21, 43, .9));
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .dl-card.recommended { border-color: rgba(77, 141, 255, .55); box-shadow: 0 0 0 1px rgba(77, 141, 255, .15), 0 20px 50px rgba(47, 107, 255, .14); }
+    .dl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .dl-os { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; }
+    .dl-os svg { width: 22px; height: 22px; color: #9cc0ff; }
+    .tag { font-size: 11.5px; padding: 4px 9px; border-radius: 999px; background: rgba(34, 197, 94, .14); color: #7ee2a0; border: 1px solid rgba(34, 197, 94, .28); }
+    .dl-card h3 { margin: 0; font-size: 14px; color: var(--text-2); font-weight: 500; }
+    .dl-meta { color: var(--muted); font-size: 12.5px; margin-bottom: 16px; }
+    .dl-card .btn { width: 100%; margin-top: auto; }
+    .dl-card.disabled .btn { opacity: .55; pointer-events: none; }
+
+    .notice {
+      margin-top: 22px; padding: 18px 20px; border-radius: 14px;
+      border: 1px solid rgba(77, 141, 255, .28);
+      background: rgba(47, 107, 255, .08);
+      color: var(--text-2); font-size: 13.5px;
+    }
+    .notice b { color: #dbe8ff; }
+
+    /* self-host */
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .step { padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); background: rgba(255, 255, 255, .025); }
+    .step .num { width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; background: rgba(47, 107, 255, .18); color: #9cc0ff; font-size: 13px; font-weight: 700; margin-bottom: 12px; }
+    .step h3 { margin: 0 0 6px; font-size: 15px; }
+    .step p { margin: 0; color: var(--muted); font-size: 13px; }
+    .step code { color: #a9c6ff; background: rgba(255, 255, 255, .06); padding: 1px 5px; border-radius: 5px; font-size: 12px; }
+
+    footer { border-top: 1px solid var(--line); padding: 30px 0 40px; color: var(--muted); font-size: 13px; }
+    .footer-inner { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: #fff; }
+
+    @media (max-width: 960px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 36px; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+      .downloads { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: 1fr; }
+      .gallery { grid-template-columns: 1fr; }
+      .gallery-side { grid-template-columns: 1fr 1fr; grid-template-rows: none; }
+      .nav-links { display: none; }
+      .nav-cta { margin-left: auto; }
+    }
+    @media (max-width: 620px) {
+      .hero { padding: 54px 0 42px; }
+      .features { grid-template-columns: 1fr; }
+      .gallery-side { grid-template-columns: 1fr; }
+      .float-tag { display: none; }
+      .cta-row .btn { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <img src="/updates/site-icon.png" alt="Ccc Desk" />
+        <span>Ccc Desk</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#features">功能特性</a>
+        <a href="#preview">界面预览</a>
+        <a href="#download">下载</a>
+        <a href="#selfhost">自建部署</a>
+        <a href="https://github.com/Lcccccc/cccDesk" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+      <a class="nav-cta" href="#download">立即下载</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="badge"><span class="dot"></span> v0.8.3 · 开源远程桌面 · AGPL-3.0</span>
+          <h1>随时随地，<br /><span>掌控你的每一台电脑</span></h1>
+          <p class="lead">Ccc Desk 基于 RustDesk 内核打造，提供低延迟远程控制、账号与设备同步、自有设备免密连接，以及可完全自建的服务器方案。</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="/updates/CccDesk-Setup-0.8.3.exe">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 20h16"/></svg>
+              下载 Windows 版
+            </a>
+            <a class="btn btn-secondary" href="/updates/ccc-desk-0.8.2-android-arm64.apk">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+              下载 Android 版
+            </a>
+            <a class="btn btn-secondary" href="https://github.com/Lcccccc/cccDesk" target="_blank" rel="noopener">GitHub 源码</a>
+          </div>
+          <p class="hero-note"><strong>官网安装包已预配置官方服务器</strong>，下载安装后登录即可使用；Windows 10/11 x64 · 约 24 MB。</p>
+        </div>
+        <div class="shot-frame">
+          <img src="/updates/site-main.png" alt="Ccc Desk 桌面端界面" />
+          <div class="float-tag tag-a"><span class="pill-dot"></span><b>设备在线</b> · 账号已同步</div>
+          <div class="float-tag tag-b"><b>端到端加密</b> · 直连 / 中继</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Features</div>
+          <h2>为日常远程办公而设计</h2>
+          <p>保留 RustDesk 的高性能远程会话能力，同时把账号体系、设备管理和中文界面体验做得更顺手。</p>
+        </div>
+        <div class="features">
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12.5" rx="2"/><path d="M8.5 20h7M12 16.5V20"/></svg></div>
+            <h3>RustDesk 内核</h3>
+            <p>沿用成熟的 RustDesk 采集、编码与传输链路，支持直连打洞与中继转发，画面流畅、延迟低。</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg></div>
+            <h3>账号与设备同步</h3>
+            <p>手机号登录后自动同步名下设备，在线状态实时更新，支持设备重命名、删除与远程协助。</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5.3c0 4.5 2.8 8 7 9.7 4.2-1.7 7-5.2 7-9.7V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></div>
+            <h3>自有设备免密连接</h3>
+            <p>登录同一账号后，控制端自动获取设备连接凭据，点击设备即可进入桌面，无需重复输入验证码。</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h7M15 7h5M4 12h3M11 12h9M4 17h10M18 17h2"/><circle cx="13" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="16" cy="17" r="2"/></svg></div>
+            <h3>远程控制中心</h3>
+            <p>会话内提供画质、帧率、分辨率、全屏、隐私屏、剪贴板、文件传输与锁屏等快捷控制。</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.4 4 5.6 4 9s-1.4 6.6-4 9c-2.6-2.4-4-5.6-4-9s1.4-6.6 4-9Z"/></svg></div>
+            <h3>完全可自建</h3>
+            <p>账号服务、信令服务、hbbs / hbbr 中继与更新服务均可部署在自己的服务器上，数据掌握在自己手里。</p>
+          </div>
+          <div class="feature">
+            <div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4.5v4h-4"/></svg></div>
+            <h3>应用内自动更新</h3>
+            <p>Windows 与 Android 客户端支持检查更新、下载校验并安装新版本，保持功能和安全性持续更新。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="preview" style="padding-top: 16px;">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Preview</div>
+          <h2>简洁、直观的中文界面</h2>
+          <p>桌面端与手机端采用一致的设计语言，设备列表、会话控制和设置项一目了然。</p>
+        </div>
+        <div class="gallery">
+          <div class="gallery-item"><img src="/updates/site-main.png" alt="设备列表" /></div>
+          <div class="gallery-side">
+            <div class="gallery-item"><img src="/updates/site-assist.png" alt="远程协助" /></div>
+            <div class="gallery-item"><img src="/updates/site-security.png" alt="安全设置" /></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="download">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Download</div>
+          <h2>下载 Ccc Desk</h2>
+          <p>选择你的设备平台。官网提供的安装包已内置官方服务器配置，安装后登录账号即可开始使用。</p>
+        </div>
+        <div class="downloads">
+          <div class="dl-card recommended">
+            <div class="dl-top">
+              <div class="dl-os">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 5.4 10.4 4.3v7.1H3V5.4Zm8.5-1.2L21 2.8v8.6h-9.5V4.2ZM3 12.6h7.4v7.1L3 18.6v-6Zm8.5 0H21v8.6l-9.5-1.4v-7.2Z"/></svg>
+                Windows
+              </div>
+              <span class="tag">推荐 · 已预配置</span>
+            </div>
+            <h3>Ccc Desk for Windows</h3>
+            <div class="dl-meta">v0.8.3 · Windows 10/11 x64 · 24.1 MB</div>
+            <a class="btn btn-primary" href="/updates/CccDesk-Setup-0.8.3.exe">下载安装包</a>
+          </div>
+
+          <div class="dl-card">
+            <div class="dl-top">
+              <div class="dl-os">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
+                Android
+              </div>
+              <span class="tag">支持应用内更新</span>
+            </div>
+            <h3>Ccc Desk for Android</h3>
+            <div class="dl-meta">v0.8.2 · Android 8.0+ · arm64 · 28.8 MB</div>
+            <a class="btn btn-secondary" href="/updates/ccc-desk-0.8.2-android-arm64.apk">下载 APK</a>
+          </div>
+
+          <div class="dl-card disabled">
+            <div class="dl-top">
+              <div class="dl-os">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16.5 3.5c1.2.1 2.3.6 3 1.4-.8.9-1.3 2-1.3 3.2 0 1.4.7 2.6 1.8 3.3-.5 1.6-1.2 3-2.3 4.3-.8.9-1.7 1.3-2.6 1.3-.7 0-1.3-.2-1.9-.5-.6-.3-1.2-.5-1.9-.5-.7 0-1.3.2-1.9.5-.6.3-1.2.5-1.9.5-.9 0-1.8-.5-2.6-1.3-1.8-2-2.7-4.5-2.7-7.2 0-2.8 1.5-4.4 3.7-4.4.9 0 1.7.3 2.4.6.6.3 1.1.4 1.5.4.4 0 .9-.1 1.5-.4.7-.3 1.5-.6 2.4-.6h.3Z"/><path d="M14.5 3.5c0 1.1-.4 2.1-1.1 2.9-.7.8-1.7 1.2-2.7 1.1 0-1.1.4-2.1 1.1-2.9.7-.8 1.7-1.2 2.7-1.1Z"/></svg>
+                macOS
+              </div>
+              <span class="tag" style="background:rgba(255,255,255,.06);color:#b8c5de;border-color:var(--line);">源码构建</span>
+            </div>
+            <h3>Ccc Desk for macOS</h3>
+            <div class="dl-meta">暂未提供官网安装包，可按文档从源码构建</div>
+            <a class="btn btn-secondary" href="https://github.com/Lcccccc/cccDesk/blob/master/deploy/macos/README.md" target="_blank" rel="noopener">查看构建指南</a>
+          </div>
+        </div>
+
+        <div class="notice">
+          <b>关于官网版与自行构建：</b>官网下载的 Windows / Android 安装包已预配置官方服务器地址（<code>desk.lccc1991.cn</code>、hbbs / hbbr 与公钥），安装后直接登录使用；从 GitHub 源码自行构建的版本默认不包含官方服务器配置，可在登录页填写服务器地址，或使用 <code>deploy/config/ccc_config.example.json</code> 模板注入自建服务器配置后构建。
+        </div>
+      </div>
+    </section>
+
+    <section id="selfhost" style="padding-top: 24px;">
+      <div class="wrap">
+        <div class="section-head">
+          <div class="eyebrow">Self-host</div>
+          <h2>部署属于你自己的远程桌面服务</h2>
+          <p>Ccc Desk 的账号服务、信令、ID 服务器与中继均可自建，代码完全开源，按文档几步即可完成部署。</p>
+        </div>
+        <div class="steps">
+          <div class="step">
+            <div class="num">1</div>
+            <h3>部署 ccc-server</h3>
+            <p>在 <code>server/</code> 目录配置 <code>.env</code> 后运行 <code>docker compose up -d --build</code>，提供账号、设备同步、更新与管理后台。</p>
+          </div>
+          <div class="step">
+            <div class="num">2</div>
+            <h3>部署 hbbs / hbbr</h3>
+            <p>运行 RustDesk 兼容的 ID / 中继服务器，开放 21115、21116、21127 等端口，并取得 hbbs 公钥。</p>
+          </div>
+          <div class="step">
+            <div class="num">3</div>
+            <h3>构建自己的客户端</h3>
+            <p>复制 <code>deploy/config/ccc_config.example.json</code> 为 <code>ccc_config.json</code> 填入服务器信息，使用 <code>--dart-define-from-file</code> 构建。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 Ccc Desk · 基于 RustDesk 1.5.5（AGPL-3.0）构建</div>
+      <div class="footer-links">
+        <a href="https://github.com/Lcccccc/cccDesk" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a href="/admin">管理后台</a>
+        <a href="/health">服务状态</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
