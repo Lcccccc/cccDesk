@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import '../models/platform_model.dart' show bind;
 
 const String kCccAppName = 'Ccc Desk';
-const String kCccVersion = '0.8.1';
+const String kCccVersion = '0.8.3';
 const String kCccMobileVersion = '0.8.2';
 
 /// Deployment-specific settings, injected at build time:

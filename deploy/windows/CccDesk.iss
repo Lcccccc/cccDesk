@@ -3,7 +3,7 @@
 ; Prerequisite: dist\stage contains the Flutter Release output plus VC runtime DLLs.
 
 #define MyAppName "Ccc Desk"
-#define MyAppVersion "0.8.1"
+#define MyAppVersion "0.8.3"
 #define MyAppPublisher "Ccc Desk"
 #define MyAppExeName "rustdesk.exe"
 #define MyAppId "{{5B0E2D6A-2F53-4E1C-9B09-3A7C1C8D6F10}}"
