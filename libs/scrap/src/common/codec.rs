@@ -268,18 +268,15 @@ impl Encoder {
             .unwrap_or((PreferCodec::Auto.into(), 0));
         let preference = most_frequent.enum_value_or(PreferCodec::Auto);
 
-        // auto: h265 > h264 > av1/vp9/vp8
-        let av1_test = Config::get_option(base::config::keys::OPTION_AV1_TEST) != "N";
-        let mut auto_codec = if av1_useable && av1_test {
-            CodecFormat::AV1
-        } else {
-            CodecFormat::VP9
-        };
-        if h264_useable {
-            auto_codec = CodecFormat::H264;
-        }
+        // auto: h264 > h265 > vp9 > vp8
+        // Software AV1 (aom) is only used when the controller explicitly prefers it:
+        // its first keyframe at high resolutions (e.g. 3440x1440) can take far too long.
+        let mut auto_codec = CodecFormat::VP9;
         if h265_useable {
             auto_codec = CodecFormat::H265;
+        }
+        if h264_useable {
+            auto_codec = CodecFormat::H264;
         }
         if auto_codec == CodecFormat::VP9 || auto_codec == CodecFormat::AV1 {
             let mut system = System::new();

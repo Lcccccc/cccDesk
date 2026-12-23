@@ -2243,6 +2243,42 @@ pub fn is_win_10_or_greater() -> bool {
     unsafe { is_windows_10_or_greater() > 0 }
 }
 
+/// True when a hardware GPU vendor driver (NVIDIA/AMD/Intel/Qualcomm) is installed.
+/// Basic/virtual display adapters often cannot share D3D11 textures with Flutter, so the
+/// client falls back to software rendering there instead of showing a black remote screen.
+pub fn has_hardware_gpu() -> bool {
+    let hklm = RegKey::predef(HKEY_LOCAL_MACHINE);
+    let Ok(class) = hklm.open_subkey(
+        r"SYSTEM\CurrentControlSet\Control\Class\{4d36e968-e325-11ce-bfc1-08002be10318}",
+    ) else {
+        return true;
+    };
+    for name in class.enum_keys().flatten() {
+        if name.is_empty() || !name.chars().all(|c| c.is_ascii_digit()) {
+            continue;
+        }
+        let Ok(key) = class.open_subkey(&name) else {
+            continue;
+        };
+        let desc: String = key.get_value("DriverDesc").unwrap_or_default();
+        let provider: String = key.get_value("ProviderName").unwrap_or_default();
+        let text = format!("{desc} {provider}").to_lowercase();
+        if text.contains("microsoft") || text.contains("basic") || text.contains("remote") {
+            continue;
+        }
+        if text.contains("nvidia")
+            || text.contains("advanced micro devices")
+            || text.contains("amd")
+            || text.contains("radeon")
+            || text.contains("intel")
+            || text.contains("qualcomm")
+        {
+            return true;
+        }
+    }
+    false
+}
+
 pub fn bootstrap() -> bool {
     if let Ok(lic) = get_license_from_exe_name() {
         *config::EXE_RENDEZVOUS_SERVER.write().unwrap() = lic.host.clone();

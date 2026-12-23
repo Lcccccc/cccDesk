@@ -215,10 +215,17 @@ pub fn use_texture_render() -> bool {
         let default_texture = true;
         #[cfg(not(debug_assertions))]
         let default_texture = crate::platform::is_win_10_or_greater();
+        let opt = LocalConfig::get_option(keys::OPTION_TEXTURE_RENDER);
         if default_texture {
-            LocalConfig::get_option(keys::OPTION_TEXTURE_RENDER) != "N"
+            if opt == "Y" {
+                true
+            } else if opt == "N" {
+                false
+            } else {
+                crate::platform::windows::has_hardware_gpu()
+            }
         } else {
-            return LocalConfig::get_option(keys::OPTION_TEXTURE_RENDER) == "Y";
+            opt == "Y"
         }
     }
 }

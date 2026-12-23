@@ -71,6 +71,7 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
   int _customQuality = kDefaultQuality.toInt();
   int _customFps = kDefaultFps.toInt();
   String _viewStyle = kRemoteViewStyleAdaptive;
+  String _codecPreference = 'auto';
   bool _disableClipboard = false;
   bool _showQualityMonitor = false;
 
@@ -109,6 +110,8 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
           sessionId: _sessionId, arg: 'custom-fps');
       final viewStyle =
           await bind.sessionGetViewStyle(sessionId: _sessionId);
+      final codecPreference = await bind.sessionGetPeerOption(
+          sessionId: _sessionId, name: kOptionCodecPreference);
       if (!mounted) return;
       setState(() {
         _imageQuality = (quality == null || quality.isEmpty)
@@ -125,6 +128,7 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
         _viewStyle = (viewStyle == null || viewStyle.isEmpty)
             ? kRemoteViewStyleAdaptive
             : viewStyle;
+        _codecPreference = codecPreference.isEmpty ? 'auto' : codecPreference;
         _disableClipboard = bind.sessionGetToggleOptionSync(
             sessionId: _sessionId, arg: 'disable-clipboard');
         _showQualityMonitor = bind.sessionGetToggleOptionSync(
@@ -168,6 +172,17 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
       await bind.sessionSetCustomFps(sessionId: _sessionId, fps: nextFps);
     } catch (error) {
       debugPrint('apply custom quality failed: $error');
+    }
+  }
+
+  Future<void> _setCodecPreference(String value) async {
+    setState(() => _codecPreference = value);
+    try {
+      await bind.sessionPeerOption(
+          sessionId: _sessionId, name: kOptionCodecPreference, value: value);
+      await bind.sessionChangePreferCodec(sessionId: _sessionId);
+    } catch (error) {
+      debugPrint('set codec preference failed: $error');
     }
   }
 
@@ -583,6 +598,23 @@ class _CccRemoteToolbarState extends State<CccRemoteToolbar> {
           (value) => _applyCustom(fps: int.tryParse(value) ?? 30),
         ),
         const SizedBox(height: 14),
+        _panelTitle('视频编码'),
+        _optionGroup(
+          '编码方式',
+          const [
+            ['auto', '自动'],
+            ['h264', 'H.264'],
+            ['h265', 'H.265'],
+            ['vp9', 'VP9'],
+            ['av1', 'AV1'],
+          ],
+          _codecPreference,
+          (value) => _setCodecPreference(value),
+        ),
+        const SizedBox(height: 6),
+        _panelNote(
+            '自动模式优先使用 H.264 / H.265 硬件编码，其次 VP9；软件 AV1 仅手动选择时使用。切换编码会重新协商并刷新画面。'),
+        const SizedBox(height: 10),
         _panelNote(
             '“清晰 / 均衡 / 流畅”使用内置画质预设；拖动精细度或选择帧率会自动切到自定义画质。实际帧率与码率还会随网络带宽和延迟自适应。'),
       ],

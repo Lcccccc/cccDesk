@@ -572,6 +572,16 @@ class _CccSettingsViewState extends State<CccSettingsView> {
               value: mainGetLocalBoolOptionSync(kOptionEnableIpv6Punch),
               onChanged: (v) => _setLocalBool(kOptionEnableIpv6Punch, v),
             ),
+            _ToggleLine(
+              title: 'GPU 纹理渲染',
+              description: '关闭后改用软件渲染；虚拟机、云电脑或远程桌面环境出现黑屏时可关闭',
+              value: bind.mainGetUseTextureRender(),
+              onChanged: (v) async {
+                await bind.mainSetLocalOption(
+                    key: kOptionTextureRender, value: v ? 'Y' : 'N');
+                if (mounted) setState(() {});
+              },
+            ),
           ],
         ),
       ),
