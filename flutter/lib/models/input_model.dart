@@ -2319,7 +2319,7 @@ class InputModel {
       }
     }
 
-    y -= CanvasModel.topToEdge;
+    y -= parent.target!.canvasModel.topEdge;
     x -= CanvasModel.leftToEdge;
     if (isMove) {
       final canvasModel = parent.target!.canvasModel;

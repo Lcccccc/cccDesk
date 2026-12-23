@@ -1551,10 +1551,14 @@ class ScreenAdjustor {
             : 0.0;
         final windowEdge = kWindowBorderWidth + resizePadding;
         horizontalEdges = windowEdge * 2;
-        verticalEdges = kDesktopRemoteTabBarHeight + windowEdge * 2;
+        verticalEdges = kDesktopRemoteTabBarHeight +
+            windowEdge * 2 +
+            (ffi.ffiModel.pi.displays.length > 1
+                ? kRemoteDisplayTabBarHeight
+                : 0);
       } else {
         horizontalEdges = CanvasModel.leftToEdge + CanvasModel.rightToEdge;
-        verticalEdges = CanvasModel.topToEdge + CanvasModel.bottomToEdge;
+        verticalEdges = canvasModel.topEdge + CanvasModel.bottomToEdge;
       }
       final width = (canvasModel.getDisplayWidth() * canvasModel.scale +
                   horizontalEdges) *

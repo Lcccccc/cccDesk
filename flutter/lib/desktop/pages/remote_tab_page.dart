@@ -737,7 +737,7 @@ class _RemoteDisplayTabStripState extends State<_RemoteDisplayTabStrip> {
         const MapEntry(kAllDisplayValue, '全部屏幕'),
     ];
     return Container(
-      height: 34,
+      height: kRemoteDisplayTabBarHeight,
       decoration: const BoxDecoration(
         color: Color(0xFFF4F6FA),
         border: Border(bottom: BorderSide(color: Color(0xFFE3E9F2))),

@@ -2354,12 +2354,23 @@ class CanvasModel with ChangeNotifier {
   static double get bottomToEdge =>
       isDesktop ? windowBorderWidth + kDragToResizeAreaPadding.bottom : 0;
 
+  /// The remote display tab strip lives in the window chrome above the remote
+  /// canvas when the peer has more than one display. Pointer mapping and canvas
+  /// sizing must include it, otherwise clicks land below the visual target.
+  double get topEdge {
+    final displays = parent.target?.ffiModel.pi.displays;
+    final subBar = isDesktop && displays != null && displays.length > 1
+        ? kRemoteDisplayTabBarHeight
+        : 0.0;
+    return topToEdge + subBar;
+  }
+
   Size getSize() {
     final mediaData = MediaQueryData.fromView(ui.window);
     final size = mediaData.size;
     // If minimized, w or h may be negative here.
     double w = size.width - leftToEdge - rightToEdge;
-    double h = size.height - topToEdge - bottomToEdge;
+    double h = size.height - topEdge - bottomToEdge;
     if (isMobile) {
       // Account for horizontal safe area insets on both orientations.
       w = w - mediaData.padding.left - mediaData.padding.right;
