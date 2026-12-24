@@ -130,9 +130,23 @@ Future<void> downloadAndInstallCccUpdate(
     await sink.close();
     sink = null;
     if (Platform.isWindows) {
+      // The installer now requires administrator rights so it can install and
+      // update the Windows service used to capture the lock/login screen.
+      final escapedPath = target.path.replaceAll("'", "''");
+      final command = "Start-Process -FilePath '$escapedPath' " +
+          "-ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' " +
+          "-Verb RunAs -Wait";
       await Process.start(
-        target.path,
-        ['/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART'],
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-ExecutionPolicy',
+          'Bypass',
+          '-WindowStyle',
+          'Hidden',
+          '-Command',
+          command,
+        ],
         mode: ProcessStartMode.detached,
       );
     } else if (Platform.isMacOS) {

@@ -86,7 +86,7 @@ class _CccSettingsViewState extends State<CccSettingsView> {
         _downloadingUpdate = false;
         _updateMessage = Platform.isMacOS
             ? '安装包已打开，请将 Ccc Desk 拖入「应用程序」完成更新'
-            : '安装程序已启动，请按提示完成更新';
+            : '安装程序已启动，请在系统授权窗口中允许安装';
       });
     } catch (error) {
       if (!mounted) return;
