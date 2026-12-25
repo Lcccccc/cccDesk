@@ -5,7 +5,7 @@
 ; the server defaults used to seed a fresh service configuration.
 
 #define MyAppName "Ccc Desk"
-#define MyAppVersion "0.8.9"
+#define MyAppVersion "0.8.10"
 #define MyAppPublisher "Ccc Desk"
 #define MyAppExeName "rustdesk.exe"
 #define MyAppId "{{5B0E2D6A-2F53-4E1C-9B09-3A7C1C8D6F10}}"
@@ -28,7 +28,8 @@ DefaultDirName={autopf}\CccDesk
 DefaultGroupName={#MyAppName}
 DisableProgramGroupPage=yes
 PrivilegesRequired=admin
-UsePreviousAppDir=no
+UsePreviousAppDir=yes
+DisableDirPage=no
 OutputDir=..\..\dist
 OutputBaseFilename=CccDesk-Setup-{#MyAppVersion}
 SetupIconFile=..\..\flutter\windows\runner\resources\app_icon.ico
@@ -74,6 +75,16 @@ Filename: "sc.exe"; Parameters: "delete RustDesk"; Flags: runhidden waituntilter
 Filename: "netsh.exe"; Parameters: "advfirewall firewall delete rule name=""Ccc Desk Service"""; Flags: runhidden waituntilterminated; RunOnceId: "DeleteFirewallRule"
 
 [Code]
+procedure InitializeWizard;
+var
+  OldPerUserDir: String;
+begin
+  { Old versions installed per-user under LocalAppData; move those to Program Files. }
+  OldPerUserDir := LowerCase(ExpandConstant('{localappdata}\Programs\CccDesk'));
+  if Pos(OldPerUserDir, LowerCase(WizardForm.DirEdit.Text)) = 1 then
+    WizardForm.DirEdit.Text := ExpandConstant('{autopf}\CccDesk');
+end;
+
 function IsSilentUpdate(): Boolean;
 begin
   Result := WizardSilent;
